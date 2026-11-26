@@ -1,0 +1,264 @@
+1|Profil actif
+2|Le profil auquel appartiennent vos scores, votre nom et votre image.
+3|Langue
+4|La langue des menus du jeu.
+5|Général
+6|Jeu
+7|Graphismes
+8|Skin
+9|Les skins sont des dossiers dans ux0:data/osudroid/Skins/.
+10|Par défaut
+11|Audio
+12|Bibliothèque
+13|Contrôles
+14|Avancé
+15|{l}/{r} Section   {up}{down} Choisir   {left}{right} Modifier   {cross} Activer   {circle} Retour
+16|Profil
+17|Gérer les profils
+18|Créez, renommez et supprimez des profils, et choisissez leurs images.
+19|Difficulté
+20|Algorithme de difficulté
+21|Le nombre d’étoiles affiché dans la sélection des musiques.
+22|Objets
+23|Afficher le premier cercle d’approche
+24|Affiche le cercle d’approche du premier objet avec Hidden et Traceable.
+25|Arrière-plan
+26|Luminosité de l’arrière-plan
+27|La luminosité de l’arrière-plan du beatmap pendant le jeu.
+28|Conserver les proportions de l’arrière-plan
+29|Ajuste l’arrière-plan à la hauteur de l’écran au lieu de remplir la largeur.
+30|Vidéo d’arrière-plan
+31|Lit la vidéo du beatmap derrière le jeu (vidéos MP4, AVI et MKV).
+32|Zone de jeu
+33|Taille de la zone de jeu
+34|Réduit la zone de jeu.
+35|Position horizontale
+36|L’emplacement horizontal d’une zone de jeu réduite.
+37|Position verticale
+38|L’emplacement vertical d’une zone de jeu réduite.
+39|Afficher la bordure de la zone de jeu
+40|Entoure une zone de jeu réduite.
+41|Interface
+42|Masquer l’interface en jeu
+43|Masque le score, le combo, la précision et la barre de vie.
+44|Afficher les statistiques du score
+45|Affiche les nombres de 300/100/50/ratés pendant le jeu.
+46|Couleurs de combo
+47|Utiliser des couleurs de combo personnalisées
+48|Utilise ces couleurs à la place de celles du beatmap.
+49|Combo 1
+50|Combo 2
+51|Combo 3
+52|Combo 4
+53|Style des spinners
+54|L’apparence des spinners.
+55|Utiliser les skins des beatmaps
+56|Utilise les images fournies dans le dossier d’un beatmap.
+57|Rendu
+58|Afficher les IPS
+59|Affiche le nombre d’images par seconde dans le coin.
+60|Curseur
+61|Afficher le curseur
+62|Montre où chaque toucher est enregistré.
+63|Taille du curseur
+64|La taille du curseur.
+65|Traînée du curseur
+66|Des particules derrière le curseur.
+67|Animations
+68|Assombrir les objets
+69|Assombrit les objets qui ne peuvent pas encore être touchés.
+70|Éclats de combo
+71|Affiche des images d’éclat aux paliers de combo.
+72|Compte à rebours
+73|Affiche les images du compte à rebours avant le début d’un beatmap.
+74|Animer le cercle de suivi
+75|Anime le cercle de suivi des sliders.
+76|Animer le texte du combo
+77|Fait rebondir le compteur de combo quand il augmente.
+78|Intensité des secousses
+79|À quel point un objet tremble quand il est touché trop tôt.
+80|Apparition progressive des sliders
+81|Les sliders se dessinent en apparaissant.
+82|Disparition progressive des sliders
+83|Les sliders se rétractent derrière la balle.
+84|Garder l’assombrissement pendant les pauses
+85|N’éclaircit pas l’arrière-plan pendant les pauses.
+86|Éclats de frappe
+87|Les objets s’agrandissent et s’estompent quand ils sont touchés.
+88|Lumière de frappe
+89|Une lueur derrière les objets touchés.
+90|Volume
+91|Volume de la musique
+92|Le volume de la musique.
+93|Volume des effets
+94|Le volume des sons de frappe et des menus.
+95|Décalage
+96|Retarde le beatmap (positif) ou l’avance (négatif).
+97|Calibrage du décalage
+98|Tapez en rythme avec un métronome pour mesurer votre décalage.
+99|Effet
+100|Changer la hauteur avec la vitesse
+101|Les mods qui changent la vitesse changent aussi la hauteur du son.
+102|Divers
+103|Sons de frappe du beatmap
+104|Utilise les sons de frappe fournis par un beatmap.
+105|Aperçu de la musique
+106|Joue la musique du beatmap sélectionné dans la sélection des musiques.
+107|Importation
+108|Supprimer le .osz après l’importation
+109|Supprime les archives de beatmaps une fois importées.
+110|Métadonnées
+111|Forcer les métadonnées romanisées
+112|Affiche les titres et les artistes en lettres latines.
+113|Stockage
+114|Analyser à nouveau la bibliothèque
+115|Relit tous les dossiers de beatmaps.
+116|Retirer le verrouillage des sliders et des spinners
+117|Les objets peuvent être touchés pendant qu’un slider ou un spinner est actif.
+118|Synchronisation
+119|Corriger le décalage des images
+120|Juge les touchers selon leur propre moment plutôt que celui de l’image.
+121|Arrière-plan de beatmap sûr
+122|Utilise l’arrière-plan du menu à la place de ceux des beatmaps.
+125|Classique
+126|Moderne
+127|Créateur :
+128|Beatmap de
+129|Durée :
+130|BPM :
+131|Combo max :
+132|Cercles :
+133|Sliders :
+134|Spinners :
+135|ID de la map :
+136|Étoiles :
+137|Options
+138|Aucun beatmap favori. Rond affiche tous les beatmaps.
+139|La bibliothèque ne contient aucune musique. Placez des fichiers .osz dans ux0:data/osudroid/import/.
+140|Aucun beatmap ne correspond à cette recherche. Rond l’efface.
+141|Tri :
+142|Recherche :
+143|Favoris uniquement
+144|{l} Aléatoire  {r} Trier  {start} Rechercher  {select} Propriétés
+145|Favori
+146|Afficher uniquement les favoris
+147|Fermer
+148|Rechercher
+149|Trier par
+150|Paramètres
+151|Appuyez à nouveau pour supprimer ce lot de beatmaps
+152|Supprimer le lot de beatmaps
+153|Oui
+154|Non
+155|Activé
+156|Désactivé
+157|Artiste
+158|Créateur
+159|Date d’importation
+161|Étoiles
+162|Durée
+163|Titre
+164|Le dernier profil ne peut pas être supprimé.
+165|Appuyez à nouveau sur Supprimer pour effacer ce profil et ses scores.
+166|Nouveau profil
+167|Profil en cours d’utilisation
+168|Renommer
+169|Image
+170|{cross} Utiliser   {triangle} Renommer   {square} Image   {select} Nouveau   {start} Supprimer
+171|Retour
+172|Profils
+173|Photos :
+174|Choisissez une image
+175|Aucune image
+176|Pas encore d’images : ajoutez-en dans « Profile Pictures » par FTP ou faites une capture d’écran.
+177|En cours d’utilisation
+178|Utiliser ce profil
+179|Confirmer ?
+180|Supprimer
+181|Performance
+182|Précision
+183|Parties
+184|Beatmaps joués
+185|Score total
+186|Performance :
+187|Précision :
+188|Le multijoueur n’est pas encore disponible sur la Vita.
+189|Appuyez à nouveau sur Quitter pour fermer le jeu.
+190|Mappé par
+191|Vidéo
+192|Recherche sur
+193|Aucun beatmap trouvé.
+194|Chargement…
+195|Rechercher {start}
+196|Statut :
+197|Importez les vôtres : maps et skins [FTP]
+198|{cross} Télécharger   {square} Sans vidéo   {triangle} Aperçu   {l} Miroir   {r} Trier   {select} Statut   {start} Rechercher   {l} + {r} Analyser
+199|{circle} Annuler
+200|Difficultés
+201|Arrêter
+202|Écouter
+203|Effacer
+204|Personnaliser
+205|Personnaliser les mods
+206|{up}{down} Choisir   {left}{right} Modifier   {cross} Par défaut / Personnalisé   {circle} Fermer
+207|Score
+208|Classé
+209|Non classé
+210|Réduction de la difficulté
+211|Augmentation de la difficulté
+212|Automatisation
+213|Conversion
+214|Amusant
+215|Vitesse
+216|Taille des cercles
+217|Vitesse d’approche
+218|Difficulté générale
+219|Perte de vie
+220|Taille de la lampe
+221|Changer la taille avec le combo
+222|Ne faites jamais confiance aux cercles d’approche…
+223|Regardez une partie automatique parfaite de la musique.
+224|Mouvement automatique du curseur : suivez simplement le rythme.
+225|Jouez à la vitesse de votre choix, lente ou rapide.
+226|Modifiez les paramètres de difficulté d’un beatmap.
+227|Zoooooooooom…
+228|Des cercles plus grands, une perte de vie plus clémente, moins de précision requise… et trois vies !
+229|Champ de vision restreint.
+230|Gravez les notes dans votre mémoire.
+231|Moins de zoom…
+232|Tout est devenu un peu plus difficile…
+233|Jouez sans cercles d’approche, avec des cercles et des sliders qui s’estompent.
+234|Retourne les objets sur les axes choisis.
+235|Sentez-vous encore le rythme sans musique ?
+236|Uguuuuuuuu…
+237|Impossible d’échouer, quoi qu’il arrive.
+238|SS ou rien.
+239|La précision rythmique ultime.
+240|On ne s’en lasse jamais !
+241|Tout est devenu plus facile…
+242|Inutile de taper. Accordez une pause à vos doigts.
+243|Un mode de score différent de celui que vous connaissez.
+244|Un raté et c’est l’échec.
+245|Colore les objets selon le rythme.
+246|Faites confiance aux cercles d’approche…
+247|Raleeentissez…
+248|Arriverez-vous à suivre ?
+249|Approuvé
+250|Qualifié
+251|Aimé
+252|En attente
+253|En cours
+254|Cimetière
+255|Durée de jeu
+256|Réussites
+257|Parties jouées
+258|Durée totale
+259|Favoris
+260|Dernière mise à jour
+261|Date de classement
+262|Date d’envoi
+263|Ouvrez cette adresse dans l’explorateur de fichiers de votre PC ou dans un client FTP, puis glissez-y les images.   {l} + {r} pour analyser
+264|{l} + {r} pour analyser   (connectez la Vita au Wi-Fi et rouvrez cet écran pour utiliser le FTP)
+265|{l} + {r} pour analyser
+266|Tous
+267|(aucune)

@@ -1,0 +1,263 @@
+1|Perfil ativo
+2|O perfil ao qual pertencem suas pontuações, seu nome e sua imagem.
+3|Idioma
+4|O idioma dos menus do jogo.
+5|Geral
+6|Jogabilidade
+7|Gráficos
+8|Skin
+9|As skins são pastas em ux0:data/osudroid/Skins/.
+10|Padrão
+11|Áudio
+12|Biblioteca
+13|Controles
+14|Avançado
+15|{l}/{r} Seção   {up}{down} Selecionar   {left}{right} Alterar   {cross} Ativar   {circle} Voltar
+16|Perfil
+17|Gerenciar perfis
+18|Crie, renomeie e exclua perfis e escolha suas imagens.
+19|Dificuldade
+20|Algoritmo de dificuldade
+21|A classificação em estrelas exibida na seleção de músicas.
+22|Objetos
+23|Mostrar o primeiro círculo de aproximação
+24|Mostra o círculo de aproximação do primeiro objeto com Hidden e Traceable.
+25|Fundo
+26|Brilho do fundo
+27|O quanto o fundo do beatmap fica claro durante o jogo.
+28|Manter a proporção do fundo
+29|Ajusta o fundo à altura da tela em vez de preencher a largura.
+30|Vídeo de fundo
+31|Reproduz o vídeo do beatmap atrás do jogo (vídeos MP4, AVI e MKV).
+32|Área de jogo
+33|Tamanho da área de jogo
+34|Reduz a área de jogo.
+35|Posição horizontal
+36|Onde uma área de jogo menor fica na horizontal.
+37|Posição vertical
+38|Onde uma área de jogo menor fica na vertical.
+39|Mostrar a borda da área de jogo
+40|Contorna uma área de jogo menor.
+41|HUD
+42|Ocultar a interface do jogo
+43|Oculta a pontuação, o combo, a precisão e a barra de vida.
+44|Mostrar estatísticas da pontuação
+45|Mostra as contagens de 300/100/50/erros durante o jogo.
+46|Cores de combo
+47|Usar cores de combo personalizadas
+48|Usa estas cores em vez das cores do beatmap.
+49|Combo 1
+50|Combo 2
+51|Combo 3
+52|Combo 4
+53|Estilo do spinner
+54|A aparência dos spinners.
+55|Usar as skins dos beatmaps
+56|Usa as imagens que um beatmap traz em sua pasta.
+57|Renderização
+58|Mostrar FPS
+59|Mostra a taxa de quadros no canto.
+60|Cursor
+61|Mostrar o cursor
+62|Mostra onde cada toque é registrado.
+63|Tamanho do cursor
+64|O tamanho do cursor.
+65|Rastro do cursor
+66|Partículas atrás do cursor.
+67|Animações
+68|Escurecer objetos
+69|Escurece os objetos que ainda não podem ser acertados.
+70|Explosões de combo
+71|Mostra imagens de explosão ao atingir marcos de combo.
+72|Contagem regressiva
+73|Mostra as imagens da contagem regressiva antes de um beatmap começar.
+74|Animar o círculo de acompanhamento
+75|Anima o círculo de acompanhamento dos sliders.
+76|Animar o texto do combo
+77|Faz o contador de combo saltar quando aumenta.
+78|Intensidade do tremor
+79|O quanto um objeto treme quando é tocado cedo demais.
+80|Sliders surgindo em serpentina
+81|Os sliders se desenham ao aparecer.
+82|Sliders sumindo em serpentina
+83|Os sliders encolhem atrás da bola.
+84|Manter o escurecimento nas pausas
+85|Não clareia o fundo durante as pausas.
+86|Explosões de acerto
+87|Os objetos aumentam e desaparecem ao serem acertados.
+88|Brilho de acerto
+89|Um brilho atrás dos objetos acertados.
+90|Volume
+91|Volume da música
+92|O volume da música.
+93|Volume dos efeitos
+94|O volume dos sons de acerto e dos menus.
+95|Deslocamento
+96|Atrasa o beatmap (positivo) ou o adianta (negativo).
+97|Calibração do deslocamento
+98|Toque no ritmo de um metrônomo para medir seu deslocamento.
+99|Efeito
+100|Alterar o tom com a velocidade
+101|Mods que alteram a velocidade também alteram o tom.
+102|Diversos
+103|Sons de acerto do beatmap
+104|Usa os sons de acerto que um beatmap traz.
+105|Prévia da música
+106|Toca a música do beatmap selecionado na seleção de músicas.
+107|Importação
+108|Excluir o .osz após importar
+109|Remove os arquivos de beatmaps depois de importados.
+110|Metadados
+111|Forçar metadados romanizados
+112|Mostra títulos e artistas em letras latinas.
+113|Armazenamento
+114|Verificar a biblioteca novamente
+115|Lê todas as pastas de beatmaps de novo.
+116|Remover o bloqueio de sliders e spinners
+117|Os objetos podem ser acertados enquanto um slider ou spinner está ativo.
+118|Sincronização
+119|Corrigir o atraso de quadros
+120|Avalia os toques pelo próprio momento em vez do momento do quadro.
+121|Fundo de beatmap seguro
+122|Usa o fundo do menu em vez dos fundos dos beatmaps.
+125|Clássico
+126|Moderno
+127|Criador:
+128|Beatmap de
+129|Duração:
+131|Combo máx.:
+132|Círculos:
+133|Sliders:
+134|Spinners:
+135|ID do mapa:
+136|Estrelas:
+137|Opções
+138|Nenhum beatmap favorito. Círculo mostra todos os beatmaps.
+139|Não há músicas na biblioteca. Coloque arquivos .osz em ux0:data/osudroid/import/.
+140|Nenhum beatmap corresponde a esta busca. Círculo a limpa.
+141|Ordem:
+142|Busca:
+143|Somente favoritos
+144|{l} Aleatório  {r} Ordenar  {start} Buscar  {select} Propriedades
+145|Favorito
+146|Mostrar somente favoritos
+147|Fechar
+148|Buscar
+149|Ordenar por
+150|Configurações
+151|Pressione de novo para excluir este conjunto de beatmaps
+152|Excluir o conjunto de beatmaps
+153|Sim
+154|Não
+155|Ativado
+156|Desativado
+157|Artista
+158|Criador
+159|Data de importação
+161|Estrelas
+162|Duração
+163|Título
+164|O último perfil não pode ser excluído.
+165|Pressione Excluir de novo para apagar este perfil e suas pontuações.
+166|Novo perfil
+167|Jogando com este perfil
+168|Renomear
+169|Imagem
+170|{cross} Usar   {triangle} Renomear   {square} Imagem   {select} Novo   {start} Excluir
+171|Voltar
+172|Perfis
+173|Fotos:
+174|Escolha uma imagem
+175|Sem imagem
+176|Ainda não há imagens: adicione algumas em “Profile Pictures” por FTP ou tire uma captura de tela.
+177|Em uso
+178|Usar perfil
+179|Confirmar?
+180|Excluir
+181|Desempenho
+182|Precisão
+183|Partidas
+184|Beatmaps jogados
+185|Pontuação total
+186|Desempenho:
+187|Precisão:
+188|O multijogador ainda não está disponível no Vita.
+189|Pressione Sair de novo para fechar o jogo.
+190|Mapeado por
+191|Vídeo
+192|Buscando em
+193|Nenhum beatmap encontrado.
+194|Carregando mais…
+195|Buscar {start}
+196|Status:
+197|Importe os seus: mapas e skins [FTP]
+198|{cross} Baixar   {square} Sem vídeo   {triangle} Prévia   {l} Espelho   {r} Ordenar   {select} Status   {start} Buscar   {l} + {r} Verificar
+199|{circle} Cancelar
+200|Dificuldades
+201|Parar
+202|Tocar
+203|Limpar
+204|Personalizar
+205|Personalizar mods
+206|{up}{down} Selecionar   {left}{right} Alterar   {cross} Padrão / Personalizado   {circle} Fechar
+207|Pontuação
+208|Ranqueado
+209|Não ranqueado
+210|Redução de dificuldade
+211|Aumento de dificuldade
+212|Automação
+213|Conversão
+214|Diversão
+215|Velocidade
+216|Tamanho dos círculos
+217|Taxa de aproximação
+218|Dificuldade geral
+219|Perda de vida
+220|Tamanho da lanterna
+221|Mudar o tamanho com o combo
+222|Nunca confie nos círculos de aproximação…
+223|Assista a uma partida automática perfeita da música.
+224|Movimento automático do cursor: apenas siga o ritmo.
+225|Jogue na velocidade que quiser, lenta ou rápida.
+226|Altera as configurações de dificuldade de um beatmap.
+227|Zoooooooooom…
+228|Círculos maiores, perda de vida mais branda, menos precisão exigida… e três vidas!
+229|Área de visão restrita.
+230|Grave as notas na memória.
+231|Menos zoom…
+232|Tudo ficou um pouco mais difícil…
+233|Jogue sem círculos de aproximação e com círculos e sliders que desaparecem.
+234|Inverte os objetos nos eixos escolhidos.
+235|Você ainda consegue sentir o ritmo sem música?
+236|Uguuuuuuuu…
+237|Você não pode falhar, aconteça o que acontecer.
+238|SS ou nada.
+239|A precisão rítmica definitiva.
+240|Nunca fica chato!
+241|Tudo ficou mais fácil…
+242|Você não precisa tocar. Dê uma folga aos seus dedos.
+243|Um modo de pontuação diferente do que você conhece.
+244|Errou, falhou.
+245|Colore os objetos de acordo com o ritmo.
+246|Confie nos círculos de aproximação…
+247|Mais deeevagar…
+248|Você consegue acompanhar?
+249|Aprovado
+250|Qualificado
+251|Amado
+252|Pendente
+253|Em andamento
+254|Cemitério
+255|Duração de jogo
+256|Conclusões
+257|Partidas jogadas
+258|Duração total
+259|Favoritos
+260|Última atualização
+261|Data de ranqueamento
+262|Data de envio
+263|Abra este endereço no gerenciador de arquivos do PC ou em um cliente FTP e arraste as imagens para ele.   {l} + {r} para verificar
+264|{l} + {r} para verificar   (conecte o Vita ao Wi-Fi e abra esta tela de novo para usar o FTP)
+265|{l} + {r} para verificar
+266|Qualquer
+267|(nenhuma)

@@ -1,0 +1,263 @@
+1|Profil aktif
+2|Profil pemilik skor, nama, dan gambarmu.
+3|Bahasa
+4|Bahasa menu permainan.
+5|Umum
+6|Permainan
+7|Grafis
+8|Skin
+9|Skin adalah folder di ux0:data/osudroid/Skins/.
+10|Bawaan
+11|Audio
+12|Pustaka
+13|Masukan
+14|Lanjutan
+15|{l}/{r} Bagian   {up}{down} Pilih   {left}{right} Ubah   {cross} Aktifkan   {circle} Kembali
+16|Profil
+17|Kelola profil
+18|Buat, ganti nama, dan hapus profil, serta pilih gambarnya.
+19|Kesulitan
+20|Algoritme kesulitan
+21|Peringkat bintang yang ditampilkan di pemilihan lagu.
+22|Objek
+23|Tampilkan lingkaran pendekatan pertama
+24|Menampilkan lingkaran pendekatan objek pertama dengan Hidden dan Traceable.
+25|Latar belakang
+26|Kecerahan latar belakang
+27|Seberapa terang latar belakang beatmap selama permainan.
+28|Pertahankan rasio latar belakang
+29|Menyesuaikan latar belakang dengan tinggi layar alih-alih memenuhi lebarnya.
+30|Video latar belakang
+31|Memutar video beatmap di belakang permainan (video MP4, AVI, dan MKV).
+32|Area permainan
+33|Ukuran area permainan
+34|Mengecilkan area permainan.
+35|Posisi horizontal
+36|Letak horizontal area permainan yang lebih kecil.
+37|Posisi vertikal
+38|Letak vertikal area permainan yang lebih kecil.
+39|Tampilkan batas area permainan
+40|Memberi garis tepi pada area permainan yang lebih kecil.
+41|HUD
+42|Sembunyikan antarmuka permainan
+43|Menyembunyikan skor, combo, akurasi, dan bar nyawa.
+44|Tampilkan statistik skor
+45|Menampilkan jumlah 300/100/50/miss selama permainan.
+46|Warna combo
+47|Gunakan warna combo kustom
+48|Menggunakan warna ini alih-alih warna beatmap.
+49|Combo 1
+50|Combo 2
+51|Combo 3
+52|Combo 4
+53|Gaya spinner
+54|Tampilan spinner.
+55|Gunakan skin beatmap
+56|Menggunakan gambar yang dibawa beatmap di foldernya.
+57|Rendering
+58|Tampilkan FPS
+59|Menampilkan laju bingkai di sudut layar.
+60|Kursor
+61|Tampilkan kursor
+62|Menampilkan tempat setiap sentuhan terdaftar.
+63|Ukuran kursor
+64|Ukuran kursor.
+65|Jejak kursor
+66|Partikel di belakang kursor.
+67|Animasi
+68|Redupkan objek
+69|Meredupkan objek yang belum bisa dipukul.
+70|Ledakan combo
+71|Menampilkan gambar ledakan combo saat mencapai tonggak combo.
+72|Hitung mundur
+73|Menampilkan gambar hitung mundur sebelum beatmap dimulai.
+74|Animasikan lingkaran ikut
+75|Menganimasikan lingkaran ikut pada slider.
+76|Animasikan teks combo
+77|Penghitung combo melompat saat bertambah.
+78|Intensitas guncangan
+79|Seberapa kuat objek berguncang saat diketuk terlalu cepat.
+80|Slider muncul berkelok
+81|Slider menggambar dirinya sendiri saat muncul.
+82|Slider hilang berkelok
+83|Slider memendek di belakang bola.
+84|Pertahankan peredupan saat jeda
+85|Tidak mencerahkan latar belakang saat jeda.
+86|Ledakan pukulan
+87|Objek membesar dan memudar saat dipukul.
+88|Cahaya pukulan
+89|Cahaya di belakang objek yang dipukul.
+90|Volume
+91|Volume musik
+92|Volume lagu.
+93|Volume efek
+94|Volume suara pukulan dan suara menu.
+95|Offset
+96|Memundurkan beatmap (positif) atau memajukannya (negatif).
+97|Kalibrasi offset
+98|Ketuk mengikuti metronom untuk mengukur offset-mu.
+99|Efek
+100|Ubah nada sesuai kecepatan
+101|Mod yang mengubah kecepatan juga mengubah nada.
+102|Lain-lain
+103|Suara pukulan beatmap
+104|Menggunakan suara pukulan yang dibawa beatmap.
+105|Pratinjau musik
+106|Memutar lagu beatmap yang dipilih di pemilihan lagu.
+107|Impor
+108|Hapus .osz setelah diimpor
+109|Menghapus arsip beatmap setelah diimpor.
+110|Metadata
+111|Paksa metadata yang dilatinkan
+112|Menampilkan judul dan artis dalam huruf Latin.
+113|Penyimpanan
+114|Pindai ulang pustaka
+115|Membaca ulang setiap folder beatmap.
+116|Hapus kunci slider dan spinner
+117|Objek dapat dipukul saat slider atau spinner sedang aktif.
+118|Sinkronisasi
+119|Perbaiki offset bingkai
+120|Menilai sentuhan berdasarkan waktunya sendiri, bukan waktu bingkai.
+121|Latar belakang beatmap aman
+122|Menggunakan latar belakang menu alih-alih latar belakang beatmap.
+125|Klasik
+126|Modern
+127|Pembuat:
+128|Beatmap oleh
+129|Durasi:
+131|Combo maks.:
+132|Lingkaran:
+133|Slider:
+134|Spinner:
+135|ID peta:
+136|Bintang:
+137|Opsi
+138|Tidak ada beatmap favorit. Lingkaran menampilkan semua beatmap.
+139|Tidak ada lagu di pustaka. Taruh berkas .osz di ux0:data/osudroid/import/.
+140|Tidak ada beatmap yang cocok dengan pencarian ini. Lingkaran menghapusnya.
+141|Urutan:
+142|Cari:
+143|Hanya favorit
+144|{l} Acak  {r} Urutkan  {start} Cari  {select} Properti
+145|Favorit
+146|Tampilkan hanya favorit
+147|Tutup
+148|Cari
+149|Urutkan menurut
+150|Pengaturan
+151|Tekan lagi untuk menghapus set beatmap ini
+152|Hapus set beatmap
+153|Ya
+154|Tidak
+155|Aktif
+156|Nonaktif
+157|Artis
+158|Pembuat
+159|Tanggal impor
+161|Bintang
+162|Durasi
+163|Judul
+164|Profil terakhir tidak dapat dihapus.
+165|Tekan Hapus lagi untuk menghapus profil ini beserta skornya.
+166|Profil baru
+167|Sedang bermain dengan profil ini
+168|Ganti nama
+169|Gambar
+170|{cross} Gunakan   {triangle} Ganti nama   {square} Gambar   {select} Baru   {start} Hapus
+171|Kembali
+172|Profil
+173|Foto:
+174|Pilih gambar
+175|Tanpa gambar
+176|Belum ada gambar: tambahkan ke "Profile Pictures" lewat FTP, atau ambil tangkapan layar.
+177|Digunakan
+178|Gunakan profil
+179|Konfirmasi?
+180|Hapus
+181|Performa
+182|Akurasi
+183|Permainan
+184|Beatmap dimainkan
+185|Skor total
+186|Performa:
+187|Akurasi:
+188|Mode multipemain belum tersedia di Vita.
+189|Tekan Keluar lagi untuk menutup permainan.
+190|Dipetakan oleh
+191|Video
+192|Mencari di
+193|Tidak ada beatmap yang ditemukan.
+194|Memuat lagi…
+195|Cari {start}
+196|Status:
+197|Impor milikmu sendiri: peta dan skin [FTP]
+198|{cross} Unduh   {square} Tanpa video   {triangle} Pratinjau   {l} Mirror   {r} Urutkan   {select} Status   {start} Cari   {l} + {r} Pindai
+199|{circle} Batal
+200|Tingkat kesulitan
+201|Hentikan
+202|Putar
+203|Bersihkan
+204|Sesuaikan
+205|Sesuaikan mod
+206|{up}{down} Pilih   {left}{right} Ubah   {cross} Bawaan / Kustom   {circle} Tutup
+207|Skor
+208|Ranked
+209|Unranked
+210|Pengurangan kesulitan
+211|Peningkatan kesulitan
+212|Otomatisasi
+213|Konversi
+214|Seru-seruan
+215|Kecepatan
+216|Ukuran lingkaran
+217|Laju pendekatan
+218|Kesulitan keseluruhan
+219|Pengurangan nyawa
+220|Ukuran senter
+221|Ubah ukuran sesuai combo
+222|Jangan pernah percaya pada lingkaran pendekatan…
+223|Tonton permainan otomatis yang sempurna untuk lagu ini.
+224|Gerakan kursor otomatis: cukup ikuti ritmenya.
+225|Mainkan dengan kecepatan apa pun, lambat atau cepat.
+226|Mengubah pengaturan kesulitan beatmap.
+227|Zoooooooooom…
+228|Lingkaran lebih besar, pengurangan nyawa lebih ringan, akurasi lebih longgar… dan tiga nyawa!
+229|Area pandang terbatas.
+230|Tanamkan not-not itu dalam ingatanmu.
+231|Zoom lebih sedikit…
+232|Semuanya jadi sedikit lebih sulit…
+233|Bermain tanpa lingkaran pendekatan, dengan lingkaran dan slider yang memudar.
+234|Membalik objek pada sumbu yang dipilih.
+235|Masih bisa merasakan ritmenya tanpa musik?
+236|Uguuuuuuuu…
+237|Kamu tidak bisa gagal, apa pun yang terjadi.
+238|SS atau berhenti.
+239|Ketepatan ritme tertinggi.
+240|Tidak pernah membosankan!
+241|Semuanya jadi lebih mudah…
+242|Kamu tidak perlu mengetuk. Istirahatkan jari-jarimu.
+243|Mode skor yang berbeda dari yang kamu kenal.
+244|Meleset dan gagal.
+245|Mewarnai objek berdasarkan ritme.
+246|Percayakan dirimu pada lingkaran pendekatan…
+247|Pelaaan-pelaaan…
+248|Bisakah kamu mengikutinya?
+249|Disetujui
+250|Lolos kualifikasi
+251|Dicintai
+252|Tertunda
+253|Dalam pengerjaan
+254|Kuburan
+255|Durasi bermain
+256|Jumlah lulus
+257|Jumlah dimainkan
+258|Durasi total
+259|Favorit
+260|Terakhir diperbarui
+261|Tanggal ranked
+262|Tanggal diunggah
+263|Buka alamat ini di pengelola berkas PC atau klien FTP, lalu seret gambar ke sana.   {l} + {r} untuk memindai
+264|{l} + {r} untuk memindai   (hubungkan Vita ke Wi-Fi dan buka layar ini lagi untuk memakai FTP)
+265|{l} + {r} untuk memindai
+266|Semua
+267|(tidak ada)

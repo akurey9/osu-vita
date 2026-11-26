@@ -1,0 +1,263 @@
+1|Hồ sơ đang dùng
+2|Hồ sơ sở hữu điểm số, tên và ảnh của bạn.
+3|Ngôn ngữ
+4|Ngôn ngữ của các menu trong trò chơi.
+5|Chung
+6|Lối chơi
+7|Đồ họa
+8|Skin
+9|Skin là các thư mục trong ux0:data/osudroid/Skins/.
+10|Mặc định
+11|Âm thanh
+12|Thư viện
+13|Điều khiển
+14|Nâng cao
+15|{l}/{r} Mục   {up}{down} Chọn   {left}{right} Đổi   {cross} Bật/tắt   {circle} Quay lại
+16|Hồ sơ
+17|Quản lý hồ sơ
+18|Tạo, đổi tên và xóa hồ sơ, đồng thời chọn ảnh cho chúng.
+19|Độ khó
+20|Thuật toán độ khó
+21|Số sao hiển thị trong phần chọn bài hát.
+22|Đối tượng
+23|Hiện vòng tiếp cận đầu tiên
+24|Hiện vòng tiếp cận của đối tượng đầu tiên khi dùng Hidden và Traceable.
+25|Hình nền
+26|Độ sáng hình nền
+27|Độ sáng của hình nền beatmap khi chơi.
+28|Giữ tỉ lệ hình nền
+29|Vừa hình nền theo chiều cao màn hình thay vì lấp đầy chiều rộng.
+30|Video nền
+31|Phát video của beatmap phía sau khi chơi (video MP4, AVI và MKV).
+32|Khu vực chơi
+33|Kích thước khu vực chơi
+34|Thu nhỏ khu vực chơi.
+35|Vị trí ngang
+36|Vị trí theo chiều ngang của khu vực chơi đã thu nhỏ.
+37|Vị trí dọc
+38|Vị trí theo chiều dọc của khu vực chơi đã thu nhỏ.
+39|Hiện viền khu vực chơi
+40|Vẽ viền quanh khu vực chơi đã thu nhỏ.
+41|HUD
+42|Ẩn giao diện khi chơi
+43|Ẩn điểm số, combo, độ chính xác và thanh máu.
+44|Hiện thống kê điểm
+45|Hiện số lần 300/100/50/trượt khi chơi.
+46|Màu combo
+47|Dùng màu combo tùy chỉnh
+48|Dùng các màu này thay cho màu của beatmap.
+49|Combo 1
+50|Combo 2
+51|Combo 3
+52|Combo 4
+53|Kiểu spinner
+54|Giao diện của spinner.
+55|Dùng skin của beatmap
+56|Dùng các hình ảnh mà beatmap có trong thư mục của nó.
+57|Kết xuất
+58|Hiện FPS
+59|Hiện tốc độ khung hình ở góc màn hình.
+60|Con trỏ
+61|Hiện con trỏ
+62|Hiện vị trí ghi nhận mỗi lần chạm.
+63|Kích thước con trỏ
+64|Kích thước của con trỏ.
+65|Vệt con trỏ
+66|Các hạt phía sau con trỏ.
+67|Hiệu ứng động
+68|Làm mờ đối tượng
+69|Làm mờ các đối tượng chưa thể đánh.
+70|Hiệu ứng combo
+71|Hiện hình ảnh combo khi đạt các mốc combo.
+72|Đếm ngược
+73|Hiện hình ảnh đếm ngược trước khi beatmap bắt đầu.
+74|Tạo hiệu ứng vòng đi theo
+75|Tạo hiệu ứng cho vòng đi theo của slider.
+76|Tạo hiệu ứng chữ combo
+77|Bộ đếm combo nảy lên khi tăng.
+78|Cường độ rung
+79|Mức độ rung của đối tượng khi bị chạm quá sớm.
+80|Slider uốn lượn khi xuất hiện
+81|Slider tự vẽ ra khi xuất hiện.
+82|Slider uốn lượn khi biến mất
+83|Slider thu ngắn lại phía sau quả bóng.
+84|Giữ độ mờ khi nghỉ
+85|Không làm sáng hình nền trong lúc nghỉ.
+86|Hiệu ứng khi đánh
+87|Đối tượng phóng to và mờ dần khi được đánh trúng.
+88|Ánh sáng khi đánh
+89|Một vầng sáng phía sau đối tượng được đánh trúng.
+90|Âm lượng
+91|Âm lượng nhạc
+92|Âm lượng của bài hát.
+93|Âm lượng hiệu ứng
+94|Âm lượng của âm thanh đánh và âm thanh menu.
+95|Độ lệch
+96|Làm beatmap chậm hơn (dương) hoặc sớm hơn (âm).
+97|Hiệu chỉnh độ lệch
+98|Chạm theo nhịp máy đếm nhịp để đo độ lệch của bạn.
+99|Hiệu ứng
+100|Đổi cao độ theo tốc độ
+101|Các mod thay đổi tốc độ cũng thay đổi cao độ.
+102|Khác
+103|Âm thanh đánh của beatmap
+104|Dùng âm thanh đánh mà beatmap mang theo.
+105|Nghe thử nhạc
+106|Phát bài hát của beatmap đang chọn trong phần chọn bài hát.
+107|Nhập
+108|Xóa tệp .osz sau khi nhập
+109|Xóa các tệp nén beatmap sau khi đã nhập.
+110|Siêu dữ liệu
+111|Bắt buộc dùng siêu dữ liệu Latin hóa
+112|Hiện tên bài và nghệ sĩ bằng chữ Latin.
+113|Bộ nhớ
+114|Quét lại thư viện
+115|Đọc lại mọi thư mục beatmap.
+116|Bỏ khóa slider và spinner
+117|Có thể đánh đối tượng khi đang có slider hoặc spinner.
+118|Đồng bộ
+119|Sửa độ lệch khung hình
+120|Chấm các lần chạm theo thời điểm của chính chúng thay vì của khung hình.
+121|Hình nền beatmap an toàn
+122|Dùng hình nền menu thay cho hình nền của beatmap.
+125|Cổ điển
+126|Hiện đại
+127|Người tạo:
+128|Beatmap của
+129|Thời lượng:
+131|Combo tối đa:
+132|Vòng tròn:
+133|Slider:
+134|Spinner:
+135|ID map:
+136|Sao:
+137|Tùy chọn
+138|Chưa có beatmap yêu thích. Nút Tròn hiện tất cả beatmap.
+139|Thư viện chưa có bài hát. Hãy đặt tệp .osz vào ux0:data/osudroid/import/.
+140|Không có beatmap nào khớp với tìm kiếm này. Nút Tròn sẽ xóa tìm kiếm.
+141|Sắp xếp:
+142|Tìm kiếm:
+143|Chỉ mục yêu thích
+144|{l} Ngẫu nhiên  {r} Sắp xếp  {start} Tìm kiếm  {select} Thuộc tính
+145|Yêu thích
+146|Chỉ hiện mục yêu thích
+147|Đóng
+148|Tìm kiếm
+149|Sắp xếp theo
+150|Cài đặt
+151|Nhấn lần nữa để xóa bộ beatmap này
+152|Xóa bộ beatmap
+153|Có
+154|Không
+155|Bật
+156|Tắt
+157|Nghệ sĩ
+158|Người tạo
+159|Ngày nhập
+161|Sao
+162|Thời lượng
+163|Tên bài
+164|Không thể xóa hồ sơ cuối cùng.
+165|Nhấn Xóa lần nữa để xóa hồ sơ này và điểm số của nó.
+166|Hồ sơ mới
+167|Đang chơi bằng hồ sơ này
+168|Đổi tên
+169|Ảnh
+170|{cross} Dùng   {triangle} Đổi tên   {square} Ảnh   {select} Mới   {start} Xóa
+171|Quay lại
+172|Hồ sơ
+173|Ảnh chụp:
+174|Chọn một ảnh
+175|Không có ảnh
+176|Chưa có ảnh nào: hãy thêm vào "Profile Pictures" qua FTP hoặc chụp màn hình.
+177|Đang dùng
+178|Dùng hồ sơ
+179|Xác nhận?
+180|Xóa
+181|Hiệu suất
+182|Độ chính xác
+183|Lượt chơi
+184|Beatmap đã chơi
+185|Tổng điểm
+186|Hiệu suất:
+187|Độ chính xác:
+188|Chế độ nhiều người chơi chưa có trên Vita.
+189|Nhấn Thoát lần nữa để thoát trò chơi.
+190|Người làm map:
+191|Video
+192|Đang tìm trên
+193|Không tìm thấy beatmap nào.
+194|Đang tải thêm…
+195|Tìm kiếm {start}
+196|Trạng thái:
+197|Nhập map và skin của bạn [FTP]
+198|{cross} Tải xuống   {square} Không video   {triangle} Nghe thử   {l} Máy chủ   {r} Sắp xếp   {select} Trạng thái   {start} Tìm kiếm   {l} + {r} Quét
+199|{circle} Hủy
+200|Độ khó
+201|Dừng
+202|Phát
+203|Xóa hết
+204|Tùy chỉnh
+205|Tùy chỉnh mod
+206|{up}{down} Chọn   {left}{right} Đổi   {cross} Mặc định / Tùy chỉnh   {circle} Đóng
+207|Điểm
+208|Xếp hạng
+209|Chưa xếp hạng
+210|Giảm độ khó
+211|Tăng độ khó
+212|Tự động
+213|Chuyển đổi
+214|Vui nhộn
+215|Tốc độ
+216|Kích thước vòng tròn
+217|Tốc độ tiếp cận
+218|Độ khó tổng thể
+219|Mức mất máu
+220|Kích thước đèn pin
+221|Đổi kích thước theo combo
+222|Đừng bao giờ tin vào vòng tiếp cận…
+223|Xem một lượt chơi tự động hoàn hảo của bài hát.
+224|Con trỏ tự di chuyển: chỉ cần theo nhịp.
+225|Chơi với bất kỳ tốc độ nào bạn muốn, chậm hay nhanh.
+226|Thay đổi cài đặt độ khó của beatmap.
+227|Zoooooooooom…
+228|Vòng tròn lớn hơn, mất máu nhẹ hơn, yêu cầu độ chính xác thấp hơn… và ba mạng!
+229|Tầm nhìn bị giới hạn.
+230|Khắc ghi các nốt vào trí nhớ.
+231|Bớt zoom…
+232|Mọi thứ khó hơn một chút…
+233|Chơi không có vòng tiếp cận, vòng tròn và slider mờ dần.
+234|Lật đối tượng theo các trục đã chọn.
+235|Bạn còn cảm nhận được nhịp khi không có nhạc chứ?
+236|Uguuuuuuuu…
+237|Bạn không thể thua, dù có chuyện gì xảy ra.
+238|SS hoặc bỏ cuộc.
+239|Căn nhịp chính xác tuyệt đối.
+240|Không bao giờ nhàm chán!
+241|Mọi thứ dễ hơn rồi…
+242|Bạn không cần chạm. Hãy cho ngón tay nghỉ ngơi.
+243|Một chế độ tính điểm khác với những gì bạn đã biết.
+244|Trượt là thua.
+245|Tô màu đối tượng theo nhịp điệu.
+246|Hãy tin vào vòng tiếp cận…
+247|Chậậậm lạiii…
+248|Bạn theo kịp không?
+249|Được duyệt
+250|Đủ điều kiện
+251|Được yêu thích
+252|Đang chờ
+253|Đang làm
+254|Nghĩa địa
+255|Thời lượng chơi
+256|Số lần qua
+257|Số lần chơi
+258|Tổng thời lượng
+259|Lượt yêu thích
+260|Cập nhật gần nhất
+261|Ngày xếp hạng
+262|Ngày gửi
+263|Mở địa chỉ này trong trình quản lý tệp trên PC hoặc trong một ứng dụng FTP rồi kéo ảnh vào.   {l} + {r} để quét
+264|{l} + {r} để quét   (kết nối Vita với Wi-Fi rồi mở lại màn hình này để dùng FTP)
+265|{l} + {r} để quét
+266|Bất kỳ
+267|(không có)

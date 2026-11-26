@@ -1,0 +1,263 @@
+1|Etkin profil
+2|Skorlarının, adının ve resminin ait olduğu profil.
+3|Dil
+4|Oyun menülerinin dili.
+5|Genel
+6|Oynanış
+7|Grafik
+8|Kaplama
+9|Kaplamalar ux0:data/osudroid/Skins/ içindeki klasörlerdir.
+10|Varsayılan
+11|Ses
+12|Kütüphane
+13|Giriş
+14|Gelişmiş
+15|{l}/{r} Bölüm   {up}{down} Seç   {left}{right} Değiştir   {cross} Aç/Kapat   {circle} Geri
+16|Profil
+17|Profilleri yönet
+18|Profil oluştur, yeniden adlandır, sil ve resimlerini seç.
+19|Zorluk
+20|Zorluk algoritması
+21|Şarkı seçiminde gösterilen yıldız derecesi.
+22|Nesneler
+23|İlk yaklaşma dairesini göster
+24|Hidden ve Traceable ile ilk nesnenin yaklaşma dairesini gösterir.
+25|Arka plan
+26|Arka plan parlaklığı
+27|Oyun sırasında beatmap arka planının ne kadar parlak olduğu.
+28|Arka plan en boy oranını koru
+29|Arka planı genişliği doldurmak yerine ekran yüksekliğine sığdırır.
+30|Arka plan videosu
+31|Beatmap'in videosunu oyunun arkasında oynatır (MP4, AVI ve MKV videoları).
+32|Oyun alanı
+33|Oyun alanı boyutu
+34|Oyun alanını küçültür.
+35|Yatay konum
+36|Küçültülmüş oyun alanının yatay konumu.
+37|Dikey konum
+38|Küçültülmüş oyun alanının dikey konumu.
+39|Oyun alanı sınırını göster
+40|Küçültülmüş oyun alanının çevresini çizer.
+41|HUD
+42|Oyun içi arayüzü gizle
+43|Skoru, komboyu, isabeti ve can çubuğunu gizler.
+44|Skor istatistiklerini göster
+45|Oyun sırasında 300/100/50/ıska sayılarını gösterir.
+46|Kombo renkleri
+47|Özel kombo renkleri kullan
+48|Beatmap'in renkleri yerine bu renkleri kullanır.
+49|Kombo 1
+50|Kombo 2
+51|Kombo 3
+52|Kombo 4
+53|Spinner stili
+54|Spinner'ların görünümü.
+55|Beatmap kaplamalarını kullan
+56|Bir beatmap'in klasöründeki resimleri kullanır.
+57|İşleme
+58|FPS'yi göster
+59|Kare hızını köşede gösterir.
+60|İmleç
+61|İmleci göster
+62|Her dokunuşun nereye kaydedildiğini gösterir.
+63|İmleç boyutu
+64|İmlecin boyutu.
+65|İmleç izi
+66|İmlecin arkasındaki parçacıklar.
+67|Animasyonlar
+68|Nesneleri karart
+69|Henüz vurulamayan nesneleri karartır.
+70|Kombo patlamaları
+71|Kombo dönüm noktalarında kombo patlaması resimleri gösterir.
+72|Geri sayım
+73|Beatmap başlamadan önce geri sayım resimlerini gösterir.
+74|Takip dairesini canlandır
+75|Slider takip dairesini canlandırır.
+76|Kombo yazısını canlandır
+77|Kombo sayacı arttığında zıplar.
+78|Sarsıntı şiddeti
+79|Bir nesnenin çok erken dokunulduğunda ne kadar sarsılacağı.
+80|Slider'lar kıvrılarak belirsin
+81|Slider'lar belirirken kendilerini çizer.
+82|Slider'lar kıvrılarak kaybolsun
+83|Slider'lar topun arkasında kısalır.
+84|Aralarda karartmayı koru
+85|Aralarda arka planı aydınlatmaz.
+86|Vuruş patlamaları
+87|Nesneler vurulduğunda büyür ve kaybolur.
+88|Vuruş ışığı
+89|Vurulan nesnelerin arkasında bir parıltı.
+90|Ses düzeyi
+91|Müzik ses düzeyi
+92|Şarkının ses düzeyi.
+93|Efekt ses düzeyi
+94|Vuruş seslerinin ve menü seslerinin ses düzeyi.
+95|Ofset
+96|Beatmap'i geciktirir (pozitif) veya öne alır (negatif).
+97|Ofset ayarı
+98|Ofsetini ölçmek için bir metronoma eşlik ederek dokun.
+99|Efekt
+100|Hızla birlikte perdeyi değiştir
+101|Hızı değiştiren modlar perdeyi de değiştirir.
+102|Çeşitli
+103|Beatmap vuruş sesleri
+104|Bir beatmap'in getirdiği vuruş seslerini kullanır.
+105|Müzik önizlemesi
+106|Şarkı seçiminde seçili beatmap'in şarkısını çalar.
+107|İçe aktarma
+108|İçe aktardıktan sonra .osz dosyasını sil
+109|Beatmap arşivlerini içe aktarıldıktan sonra kaldırır.
+110|Meta veriler
+111|Latin harfli meta verileri zorla
+112|Başlıkları ve sanatçıları Latin harfleriyle gösterir.
+113|Depolama
+114|Kütüphaneyi yeniden tara
+115|Her beatmap klasörünü yeniden okur.
+116|Slider ve spinner kilidini kaldır
+117|Bir slider veya spinner etkinken nesneler vurulabilir.
+118|Eşitleme
+119|Kare ofsetini düzelt
+120|Dokunuşları karenin zamanına göre değil, kendi zamanlarına göre değerlendirir.
+121|Güvenli beatmap arka planı
+122|Beatmap arka planları yerine menü arka planını kullanır.
+125|Klasik
+126|Modern
+127|Yapımcı:
+128|Beatmap yapımcısı:
+129|Süre:
+131|Maks. kombo:
+132|Daireler:
+133|Slider'lar:
+134|Spinner'lar:
+135|Harita kimliği:
+136|Yıldız:
+137|Seçenekler
+138|Favori beatmap yok. Daire tüm beatmap'leri gösterir.
+139|Kütüphanede şarkı yok. .osz dosyalarını ux0:data/osudroid/import/ içine koy.
+140|Bu aramayla eşleşen beatmap yok. Daire aramayı temizler.
+141|Sıralama:
+142|Arama:
+143|Yalnızca favoriler
+144|{l} Rastgele  {r} Sırala  {start} Ara  {select} Özellikler
+145|Favori
+146|Yalnızca favorileri göster
+147|Kapat
+148|Ara
+149|Sıralama ölçütü
+150|Ayarlar
+151|Bu beatmap setini silmek için tekrar bas
+152|Beatmap setini sil
+153|Evet
+154|Hayır
+155|Açık
+156|Kapalı
+157|Sanatçı
+158|Yapımcı
+159|İçe aktarma tarihi
+161|Yıldız
+162|Süre
+163|Başlık
+164|Son profil silinemez.
+165|Bu profili ve skorlarını silmek için tekrar Sil'e bas.
+166|Yeni profil
+167|Bu profille oynanıyor
+168|Yeniden adlandır
+169|Resim
+170|{cross} Kullan   {triangle} Yeniden adlandır   {square} Resim   {select} Yeni   {start} Sil
+171|Geri
+172|Profiller
+173|Fotoğraflar:
+174|Bir resim seç
+175|Resim yok
+176|Henüz resim yok: FTP ile "Profile Pictures" klasörüne ekle veya ekran görüntüsü al.
+177|Kullanımda
+178|Profili kullan
+179|Onaylıyor musun?
+180|Sil
+181|Performans
+182|İsabet
+183|Oyunlar
+184|Oynanan beatmap'ler
+185|Toplam skor
+186|Performans:
+187|İsabet:
+188|Çok oyunculu mod Vita'da henüz mevcut değil.
+189|Oyundan çıkmak için tekrar Çık'a bas.
+190|Haritalayan:
+191|Video
+192|Aranıyor:
+193|Beatmap bulunamadı.
+194|Daha fazlası yükleniyor…
+195|Ara {start}
+196|Durum:
+197|Kendininkini içe aktar: haritalar ve kaplamalar [FTP]
+198|{cross} İndir   {square} Videosuz   {triangle} Önizleme   {l} Yansı   {r} Sırala   {select} Durum   {start} Ara   {l} + {r} Tara
+199|{circle} İptal
+200|Zorluklar
+201|Durdur
+202|Oynat
+203|Temizle
+204|Özelleştir
+205|Modları özelleştir
+206|{up}{down} Seç   {left}{right} Değiştir   {cross} Varsayılan / Özel   {circle} Kapat
+207|Skor
+208|Dereceli
+209|Derecesiz
+210|Zorluk azaltma
+211|Zorluk artırma
+212|Otomasyon
+213|Dönüştürme
+214|Eğlence
+215|Hız
+216|Daire boyutu
+217|Yaklaşma hızı
+218|Genel zorluk
+219|Can kaybı
+220|Fener boyutu
+221|Boyutu komboyla değiştir
+222|Yaklaşma dairelerine asla güvenme…
+223|Şarkının kusursuz otomatik oynanışını izle.
+224|Otomatik imleç hareketi: sadece ritmi takip et.
+225|İstediğin hızda oyna, yavaş ya da hızlı.
+226|Bir beatmap'in zorluk ayarlarını değiştirir.
+227|Zoooooooooom…
+228|Daha büyük daireler, daha hoşgörülü can kaybı, daha az isabet gereksinimi… ve üç can!
+229|Kısıtlı görüş alanı.
+230|Notaları hafızana kazı.
+231|Daha az zoom…
+232|Her şey biraz daha zorlaştı…
+233|Yaklaşma daireleri olmadan, solan daireler ve slider'larla oyna.
+234|Nesneleri seçilen eksenlerde çevirir.
+235|Müzik olmadan da ritmi hissedebiliyor musun?
+236|Uguuuuuuuu…
+237|Ne olursa olsun başarısız olamazsın.
+238|Ya SS ya hiç.
+239|En üst düzey ritim zamanlaması.
+240|Asla sıkıcı olmaz!
+241|Her şey daha kolaylaştı…
+242|Dokunmana gerek yok. Parmaklarına biraz mola ver.
+243|Bildiğinden farklı bir skor modu.
+244|Iska ve kaybet.
+245|Nesneleri ritme göre renklendirir.
+246|Yaklaşma dairelerine güven…
+247|Yavaaaşla…
+248|Yetişebilecek misin?
+249|Onaylı
+250|Nitelikli
+251|Sevilen
+252|Beklemede
+253|Yapım aşamasında
+254|Mezarlık
+255|Oynanış süresi
+256|Geçiş sayısı
+257|Oynanma sayısı
+258|Toplam süre
+259|Favoriler
+260|Son güncelleme
+261|Derecelendirilme tarihi
+262|Gönderilme tarihi
+263|Bu adresi bilgisayarının dosya yöneticisinde veya bir FTP istemcisinde aç ve resimleri içine sürükle.   Taramak için {l} + {r}
+264|Taramak için {l} + {r}   (FTP için Vita'yı Wi-Fi'a bağla ve bu ekranı yeniden aç)
+265|Taramak için {l} + {r}
+266|Herhangi
+267|(yok)

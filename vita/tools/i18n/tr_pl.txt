@@ -1,0 +1,263 @@
+1|Aktywny profil
+2|Profil, do którego należą twoje wyniki, nazwa i obraz.
+3|Język
+4|Język menu gry.
+5|Ogólne
+6|Rozgrywka
+7|Grafika
+8|Skórka
+9|Skórki to foldery w ux0:data/osudroid/Skins/.
+10|Domyślna
+11|Dźwięk
+12|Biblioteka
+13|Sterowanie
+14|Zaawansowane
+15|{l}/{r} Sekcja   {up}{down} Wybierz   {left}{right} Zmień   {cross} Przełącz   {circle} Wstecz
+16|Profil
+17|Zarządzaj profilami
+18|Twórz, zmieniaj nazwy i usuwaj profile oraz wybieraj ich obrazy.
+19|Trudność
+20|Algorytm trudności
+21|Ocena w gwiazdkach widoczna przy wyborze utworu.
+22|Obiekty
+23|Pokazuj pierwszy krąg zbliżania
+24|Pokazuje krąg zbliżania pierwszego obiektu z modami Hidden i Traceable.
+25|Tło
+26|Jasność tła
+27|Jak jasne jest tło beatmapy podczas gry.
+28|Zachowaj proporcje tła
+29|Dopasowuje tło do wysokości ekranu zamiast wypełniać jego szerokość.
+30|Wideo w tle
+31|Odtwarza wideo beatmapy za rozgrywką (filmy MP4, AVI i MKV).
+32|Pole gry
+33|Rozmiar pola gry
+34|Zmniejsza pole gry.
+35|Położenie w poziomie
+36|Gdzie w poziomie znajduje się mniejsze pole gry.
+37|Położenie w pionie
+38|Gdzie w pionie znajduje się mniejsze pole gry.
+39|Pokazuj ramkę pola gry
+40|Obrysowuje mniejsze pole gry.
+41|HUD
+42|Ukryj interfejs w grze
+43|Ukrywa wynik, combo, celność i pasek zdrowia.
+44|Pokazuj statystyki wyniku
+45|Pokazuje liczbę trafień 300/100/50 i pudeł podczas gry.
+46|Kolory combo
+47|Używaj własnych kolorów combo
+48|Używa tych kolorów zamiast kolorów beatmapy.
+49|Combo 1
+50|Combo 2
+51|Combo 3
+52|Combo 4
+53|Styl spinnera
+54|Wygląd spinnerów.
+55|Używaj skórek beatmap
+56|Używa obrazów, które beatmapa zawiera w swoim folderze.
+57|Renderowanie
+58|Pokazuj FPS
+59|Pokazuje liczbę klatek na sekundę w rogu.
+60|Kursor
+61|Pokazuj kursor
+62|Pokazuje, gdzie rejestrowany jest każdy dotyk.
+63|Rozmiar kursora
+64|Rozmiar kursora.
+65|Ślad kursora
+66|Cząsteczki za kursorem.
+67|Animacje
+68|Przyciemniaj obiekty
+69|Przyciemnia obiekty, których nie można jeszcze trafić.
+70|Wybuchy combo
+71|Pokazuje obrazy wybuchu po osiągnięciu progów combo.
+72|Odliczanie
+73|Pokazuje obrazy odliczania przed rozpoczęciem beatmapy.
+74|Animuj okrąg śledzenia
+75|Animuje okrąg śledzenia slidera.
+76|Animuj tekst combo
+77|Licznik combo podskakuje, gdy rośnie.
+78|Siła drgań
+79|Jak mocno drga obiekt dotknięty za wcześnie.
+80|Wężykowe pojawianie się sliderów
+81|Slidery rysują się same, gdy się pojawiają.
+82|Wężykowe znikanie sliderów
+83|Slidery skracają się za kulką.
+84|Zachowaj przyciemnienie w przerwach
+85|Nie rozjaśnia tła podczas przerw.
+86|Wybuchy trafień
+87|Trafione obiekty powiększają się i zanikają.
+88|Podświetlenie trafień
+89|Poświata za trafionymi obiektami.
+90|Głośność
+91|Głośność muzyki
+92|Głośność utworu.
+93|Głośność efektów
+94|Głośność dźwięków trafień i menu.
+95|Przesunięcie
+96|Opóźnia beatmapę (wartość dodatnia) lub ją przyspiesza (ujemna).
+97|Kalibracja przesunięcia
+98|Stukaj w rytm metronomu, aby zmierzyć swoje przesunięcie.
+99|Efekt
+100|Zmieniaj wysokość dźwięku z tempem
+101|Mody zmieniające tempo zmieniają też wysokość dźwięku.
+102|Różne
+103|Dźwięki trafień z beatmapy
+104|Używa dźwięków trafień, które zawiera beatmapa.
+105|Podgląd muzyki
+106|Odtwarza utwór wybranej beatmapy podczas wyboru utworu.
+107|Import
+108|Usuń plik .osz po imporcie
+109|Usuwa archiwa beatmap po ich zaimportowaniu.
+110|Metadane
+111|Wymuś zlatynizowane metadane
+112|Pokazuje tytuły i wykonawców alfabetem łacińskim.
+113|Pamięć
+114|Przeskanuj bibliotekę ponownie
+115|Ponownie odczytuje każdy folder beatmap.
+116|Usuń blokadę sliderów i spinnerów
+117|Obiekty można trafiać, gdy slider lub spinner jest aktywny.
+118|Synchronizacja
+119|Koryguj przesunięcie klatek
+120|Ocenia dotknięcia według ich własnego czasu, a nie czasu klatki.
+121|Bezpieczne tło beatmapy
+122|Używa tła menu zamiast teł beatmap.
+125|Klasyczny
+126|Nowoczesny
+127|Twórca:
+128|Beatmapa:
+129|Długość:
+131|Maks. combo:
+132|Kółka:
+133|Slidery:
+134|Spinnery:
+135|ID mapy:
+136|Gwiazdki:
+137|Opcje
+138|Brak ulubionych beatmap. Kółko pokazuje wszystkie beatmapy.
+139|Biblioteka jest pusta. Umieść pliki .osz w ux0:data/osudroid/import/.
+140|Żadna beatmapa nie pasuje do wyszukiwania. Kółko je czyści.
+141|Sortowanie:
+142|Szukaj:
+143|Tylko ulubione
+144|{l} Losowa  {r} Sortuj  {start} Szukaj  {select} Właściwości
+145|Ulubiona
+146|Pokazuj tylko ulubione
+147|Zamknij
+148|Szukaj
+149|Sortuj według
+150|Ustawienia
+151|Naciśnij ponownie, aby usunąć ten zestaw beatmap
+152|Usuń zestaw beatmap
+153|Tak
+154|Nie
+155|Wł.
+156|Wył.
+157|Wykonawca
+158|Twórca
+159|Data importu
+161|Gwiazdki
+162|Długość
+163|Tytuł
+164|Nie można usunąć ostatniego profilu.
+165|Naciśnij ponownie Usuń, aby skasować ten profil i jego wyniki.
+166|Nowy profil
+167|Grasz na tym profilu
+168|Zmień nazwę
+169|Obraz
+170|{cross} Użyj   {triangle} Zmień nazwę   {square} Obraz   {select} Nowy   {start} Usuń
+171|Wstecz
+172|Profile
+173|Zdjęcia:
+174|Wybierz obraz
+175|Bez obrazu
+176|Nie ma jeszcze obrazów: dodaj je do folderu „Profile Pictures” przez FTP lub zrób zrzut ekranu.
+177|W użyciu
+178|Użyj profilu
+179|Potwierdzić?
+180|Usuń
+181|Wydajność
+182|Celność
+183|Rozgrywki
+184|Zagrane beatmapy
+185|Łączny wynik
+186|Wydajność:
+187|Celność:
+188|Tryb wieloosobowy nie jest jeszcze dostępny na Vicie.
+189|Naciśnij ponownie Wyjdź, aby zamknąć grę.
+190|Autor mapy:
+191|Wideo
+192|Wyszukiwanie w
+193|Nie znaleziono beatmap.
+194|Wczytywanie kolejnych…
+195|Szukaj {start}
+196|Status:
+197|Zaimportuj własne mapy i skórki [FTP]
+198|{cross} Pobierz   {square} Bez wideo   {triangle} Podgląd   {l} Serwer lustrzany   {r} Sortuj   {select} Status   {start} Szukaj   {l} + {r} Skanuj
+199|{circle} Anuluj
+200|Poziomy trudności
+201|Zatrzymaj
+202|Odtwórz
+203|Wyczyść
+204|Dostosuj
+205|Dostosuj mody
+206|{up}{down} Wybierz   {left}{right} Zmień   {cross} Domyślne / Własne   {circle} Zamknij
+207|Wynik
+208|Rankingowa
+209|Nierankingowa
+210|Ułatwienia
+211|Utrudnienia
+212|Automatyzacja
+213|Konwersja
+214|Zabawa
+215|Szybkość
+216|Rozmiar kółek
+217|Szybkość zbliżania
+218|Ogólna trudność
+219|Utrata zdrowia
+220|Rozmiar latarki
+221|Zmieniaj rozmiar z combo
+222|Nigdy nie ufaj kręgom zbliżania…
+223|Obejrzyj idealną automatyczną rozgrywkę utworu.
+224|Automatyczny ruch kursora – po prostu trzymaj rytm.
+225|Graj w dowolnym tempie, wolno lub szybko.
+226|Zmienia ustawienia trudności beatmapy.
+227|Zoooooooooom…
+228|Większe kółka, łagodniejsza utrata zdrowia, mniejsza wymagana celność… i trzy życia!
+229|Ograniczone pole widzenia.
+230|Wbij sobie nuty do pamięci.
+231|Mniej zoomu…
+232|Wszystko stało się trochę trudniejsze…
+233|Graj bez kręgów zbliżania, z zanikającymi kółkami i sliderami.
+234|Odbija obiekty względem wybranych osi.
+235|Czy czujesz rytm bez muzyki?
+236|Uguuuuuuuu…
+237|Nie możesz przegrać, cokolwiek się stanie.
+238|SS albo nic.
+239|Najwyższa precyzja rytmu.
+240|Nigdy się nie nudzi!
+241|Wszystko stało się łatwiejsze…
+242|Nie musisz stukać. Daj odpocząć palcom.
+243|Inny tryb punktacji niż ten, który znasz.
+244|Jedno pudło i przegrywasz.
+245|Koloruje obiekty według rytmu.
+246|Zaufaj kręgom zbliżania…
+247|Wooolniej…
+248|Nadążysz?
+249|Zatwierdzona
+250|Zakwalifikowana
+251|Ukochana
+252|Oczekująca
+253|W trakcie
+254|Cmentarz
+255|Czas gry
+256|Ukończenia
+257|Rozgrywki
+258|Całkowita długość
+259|Ulubione
+260|Ostatnia aktualizacja
+261|Data rankingu
+262|Data przesłania
+263|Otwórz ten adres w menedżerze plików komputera lub w kliencie FTP i przeciągnij obrazy.   {l} + {r}, aby skanować
+264|{l} + {r}, aby skanować   (połącz Vitę z Wi-Fi i otwórz ten ekran ponownie, aby użyć FTP)
+265|{l} + {r}, aby skanować
+266|Dowolny
+267|(brak)
