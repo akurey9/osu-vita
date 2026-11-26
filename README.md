@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="vita/sce_sys/icon0.png" width="128" alt="osu!vita">
+  <img src="docs/logo.png" width="128" alt="osu!vita">
 </p>
 
 <h1 align="center">osu!vita</h1>
@@ -18,28 +18,26 @@ vitaGL, following osu!droid's own code so maps play and score the way they do on
 
 All of the game itself (gameplay, scoring, difficulty calculation, mods, skin and artwork) comes from the
 osu!droid team. This repository is a fork of [osudroid/osu-droid](https://github.com/osudroid/osu-droid);
-the Android project is left untouched and the Vita port lives in [`vita/`](vita).
+the Android project is left untouched and the Vita port is inside of [`vita/`](vita).
 
 > **Note**
-> osu!vita is offline only. osu!droid's servers require Android hardware attestation for logging in, so online
-> leaderboards, score submission and multiplayer aren't available, and the port doesn't try to get around that.
+> osu!vita is currently offline only. osu!droid's servers require Android hardware attestation for logging in, so online
+> leaderboards, score submission and multiplayer aren't available at the moment.
 > Scores, replays and profiles are kept on the Vita.
 
 ## Features
 
-- **Native and responsive.** osu!droid's touch handling with up to 10 fingers, tuned for the Vita's screen.
+- **Native and responsive.** osu!droid's full touch handling.
 - **Beatmap downloader.** Search, sort, filter by status, preview and download maps over Wi-Fi
   (osu.direct and catboy.best mirrors).
 - **Drag-and-drop imports.** A built-in FTP server takes `.osz` maps and `.osk` skins from your PC;
   press **L1 + R1** to scan.
-- **Background video.** MP4, AVI and MKV, kept in sync with speed mods.
-- **Mods.** Including Customize options for Custom Speed, Difficulty Adjust and Flashlight.
-- **Skins.** Full osu!droid skin support, full-resolution sprites, beatmap skins and fast loading.
-- **Profiles.** Several local profiles with their own scores, stats and pictures, plus local replays.
+- **Mods.** All the main mods are fully functional. ("Random", "Muted" and "Synesthesia" are currently unavailable)
+- **Skins.** Full skin support.
+- **Profiles.** Create your own local profiles with their own scores, stats and pictures. Local replays are stored inside of their respective profiles.
 - **19 languages.** English, Spanish, French, German, Italian, Brazilian Portuguese, Polish, Indonesian,
   Turkish, Vietnamese, Russian, Ukrainian, Greek, Japanese, Korean, Simplified Chinese, Traditional Chinese,
   Thai and Arabic.
-- **Song select like the original**, with your profile panel, and the title song carried over from the menu.
 
 ## Installation
 
