@@ -1,0 +1,32 @@
+osu!vita - a native PS Vita port of osu!droid
+
+osu!droid
+  osu!vita is based on osu!droid, by the osu!droid team and contributors. Its gameplay, scoring,
+  difficulty calculation and mods were reimplemented in C++ from osu!droid's source code, and it
+  uses osu!droid's default skin, sounds and artwork (including the LiveArea bubble and background).
+  https://github.com/osudroid/osu-droid (Apache License 2.0)
+
+PS Vita port
+  Akurey (AI-assisted)
+
+osu!
+  osu! is a game by Dean "peppy" Herbert (https://osu.ppy.sh). osu!vita is not affiliated with,
+  or endorsed by, ppy Pty Ltd or the osu!droid team.
+
+Libraries
+  VitaSDK                  https://vitasdk.org
+  vitaGL                   https://github.com/Rinnegatech/vitaGL
+  FFmpeg (LGPL 2.1+)       https://ffmpeg.org
+  LAME, mpg123 (LGPL)      https://lame.sourceforge.io, https://mpg123.de
+  OpenSSL 1.1.1            https://www.openssl.org
+  zlib                     https://zlib.net
+  stb_image, stb_vorbis    https://github.com/nothings/stb (public domain / MIT)
+  dr_mp3                   https://github.com/mackron/dr_libs (public domain / MIT-0)
+  Mozilla CA certificates  https://curl.se/docs/caextract.html
+
+Fonts (SIL Open Font License 1.1, see assets/fonts/OFL.txt)
+  Nunito                   The Nunito Project Authors
+  Noto Sans, Noto Sans JP, KR, SC, TC, Thai, Arabic   Google
+
+Beatmap downloads
+  osu.direct and catboy.best (Mino) beatmap mirrors.
