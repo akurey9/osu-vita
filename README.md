@@ -89,7 +89,7 @@ Requirements: [VitaSDK](https://vitasdk.org) with vitaGL, FFmpeg, OpenSSL, zlib,
 (all available through `vdpm`), and CMake 3.16 or newer.
 
 ```sh
-git clone https://github.com/<you>/osu-vita.git
+git clone https://github.com/akurey9/osu-vita.git
 cd osu-vita/vita
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j$(nproc)
