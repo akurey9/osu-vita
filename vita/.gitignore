@@ -1,0 +1,3 @@
+build*/
+tools/i18n/fallback_*.json
+__pycache__/

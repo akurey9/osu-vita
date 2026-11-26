@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ad0: no gate. The single frame sits 43 px below centre, so the logo is shifted up by 43 (y points up)
+     to land in the hole of bg.png. Tapping it launches the game. -->
+<livearea style="ad0" format-ver="01.00" content-rev="1">
+  <livearea-background>
+    <image>bg.png</image>
+  </livearea-background>
+  <frame id="frame1" multi="o" autoflip="0" rev="1">
+    <liveitem default="on">
+      <image align="center" valign="center" origin="frame" width="328" height="328" x="0" y="43">logo.png</image>
+      <target>psla:eboot</target>
+    </liveitem>
+  </frame>
+</livearea>
