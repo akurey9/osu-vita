@@ -170,19 +170,18 @@ GameplayRenderer::GameplayRenderer(const GameplaySession& session, const skin::S
     : session_(session), skin_(skin), tex_(textures), config_(config) {
     const Beatmap& beatmap = session_.playableBeatmap();
     comboColors_ = config_.customComboColors.empty() ? comboColorsFor(beatmap, skin_) : config_.customComboColors;
+    synesthesia_ = session_.statistics().mods.has(ModId::Synesthesia);
     // A skin that ships a transparent sliderendcircle hides slider ends entirely: its overlay may still
     // fall back to hitcircleoverlay, so the whole piece (and its burst) is left out.
     endCircleHidden_ = tex_.isBlank("sliderendcircle");
-    // The spinner style the skin can show. Skins made for the classic spinner often ship transparent
-    // placeholders for the modern images (or bring only classic images, the modern ones then being the
-    // default skin's): those spinners were invisible or mismatched, so the other style is used then.
+    // The spinner style: a skin that brings its own images for only one of the two styles shows those
+    // (whatever the setting); with both or neither, the setting decides, as in osu!droid (GameObjectPool).
     spinnerStyle_ = config_.spinnerStyle;
-    const bool modernBlank = tex_.isBlank("spinner-top") && tex_.isBlank("spinner-bottom");
-    const bool classicBlank = tex_.isBlank("spinner-circle") && tex_.isBlank("spinner-background");
-    // The setting decides (Modern draws the skin's spinner-top/-bottom/-middle, falling back to the default
-    // skin's like osu!droid); only a style whose images the skin blanked out switches to the other one.
-    if (spinnerStyle_ == 1 && modernBlank && !classicBlank) spinnerStyle_ = 0;
-    else if (spinnerStyle_ == 0 && classicBlank && !modernBlank) spinnerStyle_ = 1;
+    auto own = [this](const char* name) { return tex_.fromSkinFolder(name) && !tex_.isBlank(name); };
+    const bool ownModern = own("spinner-top") || own("spinner-bottom") || own("spinner-middle");
+    const bool ownClassic = own("spinner-circle") || own("spinner-background");
+    if (spinnerStyle_ == 1 && ownClassic && !ownModern) spinnerStyle_ = 0;
+    else if (spinnerStyle_ == 0 && ownModern && !ownClassic) spinnerStyle_ = 1;
 
     // GameScene's slider border colour: beatmap, then a forced skin colour, else white.
     sliderBorderColor_ = rgb(255, 255, 255);
@@ -275,7 +274,24 @@ GameplayRenderer::GameplayRenderer(const GameplaySession& session, const skin::S
                      [](const FollowPoint& a, const FollowPoint& b) { return a.fadeInTime < b.fadeInTime; });
 }
 
+// ModSynesthesia: the colour of the closest beat snap divisor (BeatDivisorColors).
+static gfx::Rgba8 synesthesiaColor(int divisor) {
+    switch (divisor) {
+        case 1: return {255, 255, 255, 255};
+        case 2: return {0xED, 0x11, 0x21, 255};
+        case 3: return {0x88, 0x66, 0xEE, 255};
+        case 4: return {0x66, 0xCC, 0xFF, 255};
+        case 6: return {0xEE, 0xAA, 0x00, 255};
+        case 8: return {0xFF, 0xCC, 0x22, 255};
+        case 12: return {0xCC, 0x66, 0x00, 255};
+        case 16: return {0x44, 0x11, 0x88, 255};
+        default: return {0xFF, 0x00, 0x00, 255};
+    }
+}
+
 gfx::Rgba8 GameplayRenderer::comboColor(const HitObject& h) const {
+    if (synesthesia_)
+        return synesthesiaColor(session_.playableBeatmap().controlPoints.getClosestBeatDivisor(h.startTime));
     const int n = static_cast<int>(comboColors_.size());
     const int i = ((h.comboIndexWithOffsets() % n) + n) % n;
     return comboColors_[static_cast<size_t>(i)];
@@ -456,7 +472,10 @@ void GameplayRenderer::queueFadeOuts(int id, ObjectState& st, float t) {
     if (!fadeOutPieces_ && body != bodies_.end() && st.bodyAlpha > 0) {
         const bool snakedOut = headHit_.count(id) && config_.snakingOutSliders;
         FadeOut f{FadeOut::Kind::SliderBody, t, snakedOut ? 0.04f : 0.24f, st.bodyAlpha, st.position, st.scale, {}};
-        f.layers = body->second.layers;
+        // The object is gone: its triangles move to the fade-out instead of being copied.
+        f.layers = std::move(body->second.whole ? body->second.mesh.full : body->second.partial);
+        body->second.mesh.valid = false;
+        body->second.start = body->second.end = -1;
         f.colors = st.bodyColors;
         ghosts_.push_back(std::move(f));
     }
@@ -930,7 +949,10 @@ void GameplayRenderer::drawSlider(gfx::SpriteBatch& b, const ObjectView& v, Obje
         style.hintWidth = skin_.sliderHintWidth.currentValue * scale;
         style.hintVisible =
             skin_.sliderHintEnable.currentValue && s.distance() > skin_.sliderHintShowMinLength.currentValue;
-        cache.layers = gfx::buildSliderBody(path, style, startLength, endLength);
+        // Triangulated once; snaking only rebuilds the moving ends (sliderBodyRange), so a long slider
+        // costs the same every frame instead of being rebuilt whole.
+        if (!cache.mesh.valid) gfx::buildSliderBodyMesh(path, style, cache.mesh);
+        cache.whole = &gfx::sliderBodyRange(path, cache.mesh, startLength, endLength, cache.partial) == &cache.mesh.full;
         cache.start = startLength;
         cache.end = endLength;
     }
@@ -947,7 +969,7 @@ void GameplayRenderer::drawSlider(gfx::SpriteBatch& b, const ObjectView& v, Obje
     if (fadeOutPieces_)  // Hidden: fade out from the end of the fade-in to the slider's end
         bodyAlpha *= 1.f - interpolate(Easing::Out, progress(t, begin + fadeIn, duration + preempt - fadeIn));
     b.pushTransform(gfx::Affine::translation(pos.x, pos.y));
-    gfx::drawSliderBody(b, cache.layers, colors, bodyAlpha);
+    gfx::drawSliderBody(b, cache.whole ? cache.mesh.full : cache.partial, colors, bodyAlpha);
     b.popTransform();
     b.setBlend(gfx::BlendMode::Alpha);
     st.bodyAlpha = bodyAlpha;
@@ -1473,7 +1495,11 @@ void GameplayRenderer::drawBackground(gfx::SpriteBatch& b, float t) {
         // Config.isKeepBackgroundAspectRatio: fit the height (the whole image shows) instead of the width.
         const float factor = config_.keepBackgroundAspectRatio ? height / static_cast<float>(bg.height)
                                                                : width / static_cast<float>(bg.width);
+        // A video frame is drawn opaque (premultiplied: its colour as it is, whatever its alpha byte holds).
+        const bool video = videoFrame_.valid();
+        if (video) b.setBlend(gfx::BlendMode::Premultiplied);
         drawCentered(b, bg, {width / 2, height / 2}, factor, gfx::Rgba8{});
+        if (video) b.setBlend(gfx::BlendMode::Alpha);
     } else {
         gfx::Rgba8 color{0, 0, 0, 255};
         if (events.backgroundColor) color = rgb(events.backgroundColor->r, events.backgroundColor->g, events.backgroundColor->b);

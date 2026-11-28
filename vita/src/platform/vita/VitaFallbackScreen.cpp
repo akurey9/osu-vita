@@ -112,10 +112,10 @@ void VitaFallbackScreen::showAndWait(VitaInput& input, const std::string& title,
     int y = screen.text(32, 28, title, 0xFFFFCAC2);  // the theme accent, #C2CAFF
     y += 10;
     for (const std::string& l : lines) y = screen.text(32, y, l, 0xFFFFFFFF) + 6;
-    screen.text(32, kHeight - 40, "Hold START + SELECT to exit.", 0xFFB0B0B0);
+    screen.text(32, kHeight - 40, "Hold START + L1 to exit.", 0xFFB0B0B0);
     screen.present();
     InputFrame frame;
-    const uint32_t both = static_cast<uint32_t>(Button::Start) | static_cast<uint32_t>(Button::Select);
+    const uint32_t both = static_cast<uint32_t>(Button::Start) | static_cast<uint32_t>(Button::L);
     for (;;) {
         input.poll(frame);
         if ((frame.buttonsHeld & both) == both) break;

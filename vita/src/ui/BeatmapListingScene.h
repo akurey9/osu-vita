@@ -62,6 +62,11 @@ public:
     bool takeCancelDownloadRequest();
     // "Import your own - Maps and Skins [FTP]": the host starts or stops an FTP server on import/.
     bool takeImportFtpToggle();
+    bool takeUsbRequest();  // the import button in USB mode: copy maps and skins over USB
+    // The FTP | USB switch: which transfer the import button starts.
+    void setUsbMode(bool usb) { usbMode_ = usb; }
+    bool usbMode() const { return usbMode_; }
+    bool takeModeChange();
     std::vector<std::string> takeSounds();
 
     // Answers from the host.
@@ -80,6 +85,9 @@ public:
     int selected() const { return selected_; }
     bool loading() const { return loading_; }
     net::Mirror mirror() const { return mirror_; }
+    int generation() const { return generation_; }
+    // The mirror that answered when the chosen one failed: downloads and later pages use it too.
+    void setMirror(net::Mirror m) { mirror_ = m; }
     const net::SearchQuery& query() const { return query_; }
     bool downloading() const { return phase_ == DownloadPhase::Downloading || phase_ == DownloadPhase::Importing; }
     // Thumbnails the host loaded; it frees them when the scene closes.
@@ -111,6 +119,8 @@ private:
     float downloadTextTime_ = 0;
     int64_t previewing_ = 0;
     bool importFtpOn_ = false, importToggle_ = false;
+    bool usbRequest_ = false;
+    bool usbMode_ = false, modeChanged_ = false;
     std::string importFtpText_ = "{l} + {r} to Scan";  // beside the import button
 
     struct Touch {
@@ -136,7 +146,8 @@ private:
     Rect sortButton() const { return {900, 20, 220, 52}; }
     Rect orderButton() const { return {1130, 20, 52, 52}; }
     Rect statusButton() const { return {150, 84, 260, 48}; }
-    Rect importButton() const { return {425, 84, 405, 48}; }
+    Rect modeButton() const { return {425, 84, 120, 48}; }
+    Rect importButton() const { return {555, 84, 385, 48}; }
     Rect backButton() const { return {20, 20, 110, 52}; }
     Rect previewButton(int index) const;
     Rect downloadButton(int index) const;

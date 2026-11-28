@@ -79,15 +79,16 @@ TEST_CASE("Calculators: cross-mode conversion runs (standard-parsed map, droid c
     CHECK_NEAR(3.6102343529781975, a.starRating, 1e-6);
 }
 
-TEST_CASE("Calculators: unsupported mod is rejected, not silently ignored") {
+TEST_CASE("Calculators: Random with a seed rates the same every time") {
     auto beatmap = BeatmapParser(odvtest::beatmapPath(kLoveLetter)).parse(true, GameMode::Droid);
-    bool threw = false;
-    try {
-        DroidDifficultyCalculator().calculate(*beatmap, ModSet{ModId::Random});
-    } catch (const std::invalid_argument&) {
-        threw = true;
-    }
-    CHECK(threw);
+    Mod rd = Mod::make(ModId::Random);
+    rd.setSeed(42);
+    ModSet mods;
+    mods.add(rd);
+    const double a = DroidDifficultyCalculator().calculate(*beatmap, mods).starRating;
+    const double b = DroidDifficultyCalculator().calculate(*beatmap, mods).starRating;
+    CHECK_EQ(a, b);
+    CHECK(a > 0);
 }
 
 // --- DroidDifficultyHitObjectTest.kt ---------------------------------------------

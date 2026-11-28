@@ -134,9 +134,6 @@ public:
     float rate(double time = 0.0) const;
     float rateForDifficulty() const;
 
-    // Mods not ported yet (ModRandom needs HitObjectGenerationUtils).
-    const Mod* firstUnsupported() const;
-
 private:
     std::vector<Mod> mods_;
 };

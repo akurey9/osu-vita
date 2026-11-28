@@ -261,3 +261,44 @@
 265|Taramak için {l} + {r}
 266|Herhangi
 267|(yok)
+268|USB aktarımı
+269|USB aktarımı başlatılamadı.
+270|Vita'yı bir USB kablosuyla bilgisayarınıza bağlayın.
+271|Depolama alanı bir sürücü olarak görünür. Dosyalarınızı şu klasörlere kopyalayın:
+272|Beatmap'ler (.osz)
+273|Skin'ler (.osk)
+274|Profil resimleri
+275|İşiniz bitince sürücüyü bilgisayardan çıkarın, sonra buradan bağlantıyı kesin.
+276|Yeni dosyalar bağlantıyı keser kesmez içe aktarılır.
+277|Bağlantıyı kes
+278|{circle} Bağlantıyı kes
+279|{circle} Geri
+280|USB sürücüsü VitaShell ile gelir ve VitaShell kurulu değil (ux0:VitaShell/module/usbdevice.skprx yok).
+281|Bu depolama alanı bu Vita'da yok. Ayarlar > Kütüphane'den başka bir USB aygıtı seçin.
+282|USB sürücüsü başlatılamadı. HENkaku ayarlarında güvensiz homebrew'u açın.
+283|USB depolama başlatılamadı.
+284|Önce indirmenin bitmesini bekleyin.
+285|Beatmap, skin ve profil resimlerini bir bilgisayardan USB ile kopyalayın.
+286|USB aygıtı
+287|USB aktarımı sırasında bilgisayarınızın gördüğü depolama alanı.
+288|Hafıza kartı
+289|Metronom
+290|Metronomun şarkının üzerinde ne zaman çalacağı.
+291|Nightcore ile
+292|Her zaman
+293|Oyun içi sıralama
+294|Oynarken bu beatmapteki skorlarını gösterir (R1).
+295|Sessiz başla
+296|Metronomu etkinleştir
+297|Kombodaki son ses düzeyi
+298|Vuruş seslerini kapat
+299|Tohum
+300|Açı keskinliği
+301|Rastgele
+302|Kendininkini içe aktar: haritalar ve kaplamalar [USB]
+303|.osz / .osk dosyalarını USB ile kopyala   Taramak için {l} + {r}
+304|Bağlan
+305|USB: Vita'yı bir bilgisayara kabloyla bağla
+306|Bağlan'a dokun, resimleri Profile Pictures klasörüne kopyala, sonra bağlantıyı kes.   Taramak için {l} + {r}
+307|Arka plan karartma
+308|Oynarken beatmap arka planının ne kadar karanlık olduğu.

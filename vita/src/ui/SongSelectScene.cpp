@@ -623,6 +623,19 @@ namespace {
 constexpr int kFilterRows = 5;  // search, sort, favourites only, settings, close
 }
 
+bool SongSelectScene::takeProfileRequest() {
+    const bool r = profileRequest_;
+    profileRequest_ = false;
+    return r;
+}
+
+bool SongSelectScene::hitProfile(Vector2 p) const {
+    if (!profile_.valid) return false;
+    const Vector2 pp = profilePanelPosition();
+    return p.x >= pp.x && p.x < pp.x + kProfilePanelWidth * kProfilePanelScale && p.y >= pp.y &&
+           p.y < pp.y + kProfilePanelHeight * kProfilePanelScale;
+}
+
 bool SongSelectScene::takeSettingsRequest() {
     const bool r = settingsRequest_;
     settingsRequest_ = false;
@@ -766,6 +779,10 @@ void SongSelectScene::touchDown(Vector2 p) {
         pressedBottom_ = 3;
         return;
     }
+    if (hitProfile(p)) {
+        press_.item = -10;
+        return;
+    }
     if (hitBack(p)) {
         press_.item = -2;
         return;
@@ -852,6 +869,13 @@ void SongSelectScene::touchUp(Vector2 p) {
             filterOpen_ = false;  // a tap outside closes
         }
         press_ = Press{};
+        return;
+    }
+    if (press_.item == -10) {
+        if (hitProfile(p)) {
+            sounds_.push_back("menuclick");
+            profileRequest_ = true;
+        }
         return;
     }
     if (press_.item == -8 || press_.item == -9) {
@@ -1184,21 +1208,6 @@ void SongSelectScene::draw(gfx::SpriteBatch& b) const {
         drawInBand(b, small, difficultyText_, 4, y, difficultyColor_);
     }
 
-    // The sort order and search filter, bottom-right: always while filtering, briefly after a change.
-    if (sortNoticeTime_ > 0 || !filter_.empty() || favoritesOnly_) {
-        const gfx::BitmapFont& small = ui_.smallFont();
-        std::string text = tr("Sort:") + " " + tr(sortOrderName(sortOrder_));
-        if (!filter_.empty()) text += "   " + tr("Search:") + " " + small.ellipsize(filter_, 300);
-        if (favoritesOnly_) text += "   " + tr("Favourites only");
-        text += "   " + tr("{l} Random  {r} Sort  {start} Search  {select} Properties");
-        const float mw = measureHint(ui_, small, text), mh = small.lineHeight();
-        const float x = width_ - mw - 16, y = height_ - mh - 40;
-        const float box[12] = {x - 8, y - 4, x + mw + 8, y - 4, x + mw + 8, y + mh + 4,
-                               x - 8, y - 4, x + mw + 8, y + mh + 4, x - 8, y + mh + 4};
-        b.drawTriangles(box, 6, gfx::Rgba8{0, 0, 0, 160});
-        drawHint(b, ui_, small, text, x, y);
-    }
-
     // Back button at the bottom-left.
     const gfx::TextureRegion back = tex_.texture("menu-back");
     if (back.valid()) drawRegion(b, back, 0, height_ - static_cast<float>(back.height), {});
@@ -1218,6 +1227,23 @@ void SongSelectScene::draw(gfx::SpriteBatch& b) const {
         b.pushTransform(gfx::Affine::translation(pp.x, pp.y) * gfx::Affine::scaling(kProfilePanelScale, kProfilePanelScale));
         drawProfilePanel(b, ui_, profile_, 0, 0);
         b.popTransform();
+    }
+
+    // The sort order and search filter, right above the profile panel: always while filtering, briefly after a
+    // change (drawn after the bottom bar so the panel does not cover it).
+    if (sortNoticeTime_ > 0 || !filter_.empty() || favoritesOnly_) {
+        const gfx::BitmapFont& small = ui_.smallFont();
+        std::string text = tr("Sort:") + " " + tr(sortOrderName(sortOrder_));
+        if (!filter_.empty()) text += "   " + tr("Search:") + " " + small.ellipsize(filter_, 300);
+        if (favoritesOnly_) text += "   " + tr("Favourites only");
+        text += "   " + tr("{l} Random  {r} Sort  {start} Search  {select} Properties");
+        const float mw = measureHint(ui_, small, text), mh = small.lineHeight();
+        const Vector2 pp = profilePanelPosition();
+        const float x = std::max(16.f, std::min(pp.x, width_ - mw - 16)), y = pp.y - mh - 14;
+        const float box[12] = {x - 8, y - 4, x + mw + 8, y - 4, x + mw + 8, y + mh + 4,
+                               x - 8, y - 4, x + mw + 8, y + mh + 4, x - 8, y + mh + 4};
+        b.drawTriangles(box, 6, gfx::Rgba8{0, 0, 0, 160});
+        drawHint(b, ui_, small, text, x, y);
     }
 
     if (propsOpen_) drawProperties(b);

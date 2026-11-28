@@ -32,6 +32,9 @@ MainMenuScene::MainMenuScene(const skin::SkinTextureCache& textures, const UiRes
     multi_ = ui_.texture("multi");
     exit_ = ui_.texture("exit");
     back_ = ui_.texture("back");
+    const char* music[5] = {"music_prev", "music_play", "music_pause", "music_stop", "music_next"};
+    for (int i = 0; i < 5; ++i) musicTex_[i] = ui_.texture(music[i]);
+    nowPlayingTex_ = ui_.texture("music_np");
     if (logo_.valid()) {
         logoW_ = static_cast<float>(logo_.width);
         logoH_ = static_cast<float>(logo_.height);
@@ -128,6 +131,38 @@ bool MainMenuScene::hitDownloader(Vector2 p) const {
     return p.x >= width_ - t.width && p.y >= (height_ - t.height) / 2 && p.y < (height_ + t.height) / 2;
 }
 
+int MainMenuScene::hitMusicButton(Vector2 p) const {
+    // Each button answers in its whole 50 px slot (and a little above and below the 40 px image); the last
+    // one reaches the screen edge, where touches are least precise.
+    if (p.y < 35 || p.y >= 100) return -1;
+    for (int i = 0; i < 5; ++i) {
+        const Vector2 pos = musicButtonPosition(i);
+        const float right = i == 4 ? width_ : pos.x + 45;
+        if (p.x >= pos.x - 5 && p.x < right) return i;
+    }
+    return -1;
+}
+
+void MainMenuScene::setMusicProgress(double positionMs, double lengthMs) {
+    musicPosition_ = positionMs;
+    musicLength_ = lengthMs;
+}
+
+void MainMenuScene::pressMusic(MusicAction a) {
+    // MainScene's music_prev / music_next: a press within a second of the last one is ignored.
+    if (a == MusicAction::Prev || a == MusicAction::Next) {
+        if (sinceSkip_ < 1.f) return;
+        sinceSkip_ = 0;
+    }
+    musicAction_ = a;
+}
+
+std::optional<MainMenuScene::MusicAction> MainMenuScene::takeMusicAction() {
+    auto a = musicAction_;
+    musicAction_.reset();
+    return a;
+}
+
 bool MainMenuScene::hitProfile(Vector2 p) const {
     return profile_.valid && p.x >= kPanelX && p.x < kPanelX + kPanelW && p.y >= kPanelY && p.y < kPanelY + kPanelH;
 }
@@ -137,6 +172,10 @@ void MainMenuScene::setProfile(std::string name, double pp, double accuracy, gfx
 }
 
 void MainMenuScene::touchDown(Vector2 p) {
+    if (const int m = hitMusicButton(p); m >= 0) {
+        pressed_ = -10 - m;  // setColor(0.7) while held
+        return;
+    }
     pressed_ = hitButton(p);
     if (pressed_ == 0) sounds_.push_back("menuhit");  // MainMenu.first: playSound on down
     if (pressed_ < 0 && hitDownloader(p)) pressed_ = -3;
@@ -147,6 +186,10 @@ void MainMenuScene::touchDown(Vector2 p) {
 void MainMenuScene::touchUp(Vector2 p) {
     const int was = pressed_;
     pressed_ = -1;
+    if (was <= -10 && was >= -14) {
+        if (hitMusicButton(p) == -10 - was) pressMusic(static_cast<MusicAction>(-10 - was));
+        return;
+    }
     if (was >= 0 && hitButton(p) == was) activate(was);
     else if (was == -3 && hitDownloader(p)) action_ = Action::Downloader;  // new BeatmapListing().show()
     else if (was == -4 && hitProfile(p)) {
@@ -245,6 +288,7 @@ void MainMenuScene::update(float dt, std::optional<double> musicPositionMs) {
         }
     }
     if (exitConfirmTime_ > 0) exitConfirmTime_ -= dt;
+    sinceSkip_ = std::min(10.f, sinceSkip_ + dt);
     if (noticeTime_ > 0) {
         noticeTime_ -= dt;
         if (noticeTime_ <= 0) notice_.clear();
@@ -334,6 +378,33 @@ void MainMenuScene::draw(gfx::SpriteBatch& b) const {
         const float shade = pressed_ == -3 ? 0.7f : 1.f;
         b.drawQuad(dl, width_ - dl.width, (height_ - dl.height) / 2, static_cast<float>(dl.width), static_cast<float>(dl.height),
                    gfx::Rgba8::fromFloat(shade, shade, shade, 1.f));
+    }
+
+    // The music player: music_np (40 px high) and musicInfoText right-aligned 30 px from the edge, the
+    // five buttons below, and the song's progress (LinearSongProgress: 300 x 7 at W - 320, 100).
+    {
+        const gfx::BitmapFont& font = ui_.mainFont();
+        const std::string text = font.ellipsize(nowPlaying_.empty() ? std::string("None...") : nowPlaying_, 470);
+        const float textW = font.measure(text).width;
+        if (nowPlayingTex_.valid()) {
+            const float h = 40, w = h * static_cast<float>(nowPlayingTex_.width) / static_cast<float>(nowPlayingTex_.height);
+            b.drawQuad(nowPlayingTex_, width_ - 30 - textW - 130, 0, w, h);
+        }
+        font.draw(b, text, width_ - 30 - textW, 3);
+        for (int i = 0; i < 5; ++i) {
+            if (!musicTex_[i].valid()) continue;
+            const Vector2 pos = musicButtonPosition(i);
+            const float shade = pressed_ == -10 - i ? 0.7f : 1.f;
+            b.drawQuad(musicTex_[i], pos.x, pos.y, 40, 40, gfx::Rgba8::fromFloat(shade, shade, shade, 1.f));
+        }
+        const float px = width_ - 320, py = 100, pw = 300, ph = 7;
+        const float bg[12] = {px, py, px + pw, py, px + pw, py + ph, px, py, px + pw, py + ph, px, py + ph};
+        b.drawTriangles(bg, 6, gfx::Rgba8::fromFloat(0, 0, 0, 0.3f));
+        if (musicLength_ > 0) {
+            const float fw = pw * static_cast<float>(std::clamp(musicPosition_ / musicLength_, 0.0, 1.0));
+            const float bar[12] = {px, py, px + fw, py, px + fw, py + ph, px, py, px + fw, py + ph, px, py + ph};
+            b.drawTriangles(bar, 6, gfx::Rgba8::fromFloat(0.9f, 0.9f, 0.9f, 0.8f));
+        }
     }
 
     // The profile panel (OnlinePanel's layout), darkened while held.

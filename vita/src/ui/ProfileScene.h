@@ -67,6 +67,11 @@ public:
     // Pictures in the picker whose thumbnails are wanted (each asked once).
     std::vector<size_t> takeThumbnailRequests();
     bool takeBackRequest();
+    bool takeUsbRequest();  // Connect (USB mode): copy pictures over USB
+    // The FTP | USB switch: FTP serves the folder over Wi-Fi, USB shows Connect.
+    void setUsbMode(bool usb) { usbMode_ = usb; }
+    bool usbMode() const { return usbMode_; }
+    bool takeModeChange();
     std::vector<std::string> takeSounds();
 
     // State, for tests and the host.
@@ -83,6 +88,8 @@ public:
     Rect profileCard(size_t index) const;  // index == profiles().size(): the "New profile" card
     Rect actionButton(int index) const;    // 0 use, 1 rename, 2 picture, 3 delete
     Rect backButton() const { return {30, 22, 120, 52}; }
+    Rect modeButton() const { return {width_ - 340, 622, 140, 56}; }
+    Rect usbButton() const { return {width_ - 190, 622, 160, 56}; }  // Connect, in USB mode
     Rect pictureCell(size_t index) const;
     Rect pickerRemoveButton() const;
     Rect pickerCloseButton() const;
@@ -104,6 +111,8 @@ private:
     float deleteConfirm_ = -1;  // seconds left to press Delete again
     std::vector<Request> requests_;
     bool back_ = false;
+    bool usbRequest_ = false;
+    bool usbMode_ = false, modeChanged_ = false;
     std::vector<std::string> sounds_;
 
     struct Touch {

@@ -49,6 +49,9 @@ const std::vector<Field>& fields() {
         ODV_STR("playerName", playerName),
         ODV_STR("language", language),
         ODV_INT("difficultyAlgorithm", difficultyAlgorithm),
+        ODV_INT("usbDevice", usbDevice),
+        ODV_INT("transferMode", transferMode),
+        ODV_INT("metronomeswitch", metronomeSwitch),
         ODV_BOOL("showfirstapproachcircle", showFirstApproachCircle),
         ODV_INT("bgbrightness", backgroundBrightness),
         ODV_BOOL("keepBackgroundAspectRatio", keepBackgroundAspectRatio),
@@ -58,6 +61,7 @@ const std::vector<Field>& fields() {
         ODV_INT("playfieldVerticalPosition", playfieldVerticalPosition),
         ODV_BOOL("displayPlayfieldBorder", displayPlayfieldBorder),
         ODV_BOOL("hideInGameUI", hideInGameUI),
+        ODV_BOOL("showLeaderboard", showLeaderboard),
         ODV_BOOL("displayScoreStatistics", displayScoreStatistics),
         ODV_BOOL("useCustomColors", useCustomColors),
         ODV_COLOR("combo1", 0),
@@ -114,6 +118,9 @@ std::string trim(const std::string& s) {
 void Settings::clampAll() {
     // Config's clamp table (Config.java), plus the list preferences' value sets.
     difficultyAlgorithm = std::clamp(difficultyAlgorithm, 0, 1);
+    usbDevice = std::clamp(usbDevice, 0, 2);
+    transferMode = std::clamp(transferMode, 0, 1);
+    metronomeSwitch = std::clamp(metronomeSwitch, 0, 2);
     backgroundBrightness = std::clamp(backgroundBrightness, 0, 100);
     playfieldSize = std::clamp(playfieldSize, 50, 100);
     playfieldHorizontalPosition = std::clamp(playfieldHorizontalPosition, 0, 100);

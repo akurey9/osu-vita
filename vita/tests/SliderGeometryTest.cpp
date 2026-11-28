@@ -162,3 +162,50 @@ TEST_CASE("Render path: screen scaling and osu!stable point thinning") {
     CHECK(thin.maxLength() <= all.maxLength() + 1e-3);
     CHECK(thin.maxLength() >= all.maxLength() * 0.95);
 }
+
+TEST_CASE("Slider body mesh: snaking ranges match a full rebuild, triangle for triangle") {
+    // A curvy path with many points, like a bezier slider with snaking out on (no thinning).
+    LinePath path;
+    for (int i = 0; i <= 160; ++i) {
+        const float t = static_cast<float>(i) / 160.f;
+        path.add({100.f + 400.f * t, 200.f + 80.f * std::sin(t * 9.f)});
+    }
+    path.measure();
+    SliderBodyStyle style;
+    style.bodyWidth = 50;
+    style.borderWidth = 6;
+    style.hintWidth = 20;
+    style.hintVisible = true;
+    SliderBodyMesh mesh;
+    buildSliderBodyMesh(path, style, mesh);
+    REQUIRE(mesh.valid);
+
+    auto same = [](const TriangleList& a, const TriangleList& b) {
+        if (a.vertices.size() != b.vertices.size()) return false;
+        for (size_t i = 0; i < a.vertices.size(); ++i)
+            if (std::fabs(a.vertices[i].x - b.vertices[i].x) > 1e-3f || std::fabs(a.vertices[i].y - b.vertices[i].y) > 1e-3f) return false;
+        return true;
+    };
+    const float max = path.maxLength();
+    const SliderBodyLayers whole = buildSliderBody(path, style, 0, max);
+    SliderBodyLayers scratch;
+    CHECK(&sliderBodyRange(path, mesh, 0, max, scratch) == &mesh.full);
+    CHECK(same(whole.body, mesh.full.body));
+    CHECK(same(whole.border, mesh.full.border));
+
+    // Snaking in (end grows) and out (start grows), and a middle range, at many lengths.
+    int compared = 0;
+    for (int i = 1; i < 60; ++i) {
+        const float f = static_cast<float>(i) / 60.f;
+        const std::pair<float, float> ranges[3] = {{0, max * f}, {max * f, max}, {max * f * 0.5f, max * (0.5f + f * 0.5f)}};
+        for (const auto& r : ranges) {
+            const SliderBodyLayers expected = buildSliderBody(path, style, r.first, r.second);
+            const SliderBodyLayers& got = sliderBodyRange(path, mesh, r.first, r.second, scratch);
+            CHECK(same(expected.hint, got.hint));
+            CHECK(same(expected.body, got.body));
+            CHECK(same(expected.border, got.border));
+            ++compared;
+        }
+    }
+    CHECK(compared > 150);
+}

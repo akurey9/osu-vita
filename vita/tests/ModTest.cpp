@@ -427,3 +427,32 @@ TEST_CASE("Score multiplier: single mods (values from ScoreMultiplierCalculator.
     // FL + FR combination: 1 + (1.2 - 1) / 2
     CHECK_NEAR(1.1, me::scoreMultiplier(ModSet{ModId::Flashlight, ModId::FreezeFrame}, nullptr), 1e-12);
 }
+
+// --- ModRandom ----------------------------------------------------------------------
+
+TEST_CASE("RD: a seed always gives the same map, and objects stay in the playfield") {
+    Beatmap b(GameMode::Droid);
+    for (int i = 0; i < 40; ++i)
+        b.hitObjects.add(std::make_unique<HitCircle>(i * 250.0, Vector2(50.f + (i % 8) * 55.f, 60.f + (i % 5) * 60.f), i % 4 == 0, 0));
+    auto play = [&](int seed) {
+        Mod rd = Mod::make(ModId::Random);
+        rd.setSeed(seed);
+        ModSet mods;
+        mods.add(rd);
+        std::vector<Vector2> out;
+        const auto playable = b.convert(GameMode::Droid, mods);
+        for (const auto& h : playable->hitObjects.objects) out.push_back(h->position());
+        return out;
+    };
+    const auto a = play(1234), again = play(1234), other = play(99);
+    CHECK_EQ(a.size(), again.size());
+    bool same = true, differs = false;
+    for (size_t i = 0; i < a.size(); ++i) {
+        same = same && a[i] == again[i];
+        differs = differs || a[i] != other[i];
+        CHECK(a[i].x >= 0 && a[i].x <= 512 && a[i].y >= 0 && a[i].y <= 384);
+    }
+    CHECK(same);
+    CHECK_EQ(size_t(40), a.size());
+    CHECK(differs);
+}

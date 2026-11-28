@@ -21,8 +21,12 @@
 // Exit asks for confirmation (upstream's exit dialog) by a second press within 3 s.
 // Buttons: Cross opens the menu / activates the highlight, Up/Down move it, Circle goes back.
 //
-// Not ported: the music player controls and now-playing text, the spectrum, snow and fireworks,
-// kiai particles. The online panel shows the local profile instead (osu!vita has no online login).
+// The music player (MainScene.musicControl), top right: "Now Playing" with the song's artist and title,
+// previous / play / pause / stop / next, and the song's progress bar. Buttons: L1 previous, R1 next,
+// Square play / pause, Triangle stop.
+//
+// Not ported: the spectrum, snow and fireworks, kiai particles. The online panel shows the local
+// profile instead (osu!vita has no online login).
 
 #include <optional>
 #include <string>
@@ -43,6 +47,17 @@ public:
                   int resWidth = 1280, int resHeight = 725);
 
     enum class Action { Solo, Options, Exit, Downloader, Profile };
+
+    // MainScene.MusicOption.
+    enum class MusicAction { Prev, Play, Pause, Stop, Next };
+    // The song playing: "Artist - Title" (musicInfoText), and its position and length.
+    void setNowPlaying(std::string text) { nowPlaying_ = std::move(text); }
+    void setMusicProgress(double positionMs, double lengthMs);
+    void pressMusic(MusicAction a);
+    std::optional<MusicAction> takeMusicAction();
+    const std::string& nowPlaying() const { return nowPlaying_; }
+    // Music button i (0 prev .. 4 next): top-left corner, 40 x 40 (MainScene's layout).
+    Vector2 musicButtonPosition(int i) const { return {width_ - 50.f * static_cast<float>(6 - i) + 35.f, 47.f}; }
 
     // The profile panel at the top left (upstream's online panel, for the local profile): picture,
     // name, pp and accuracy. Tapping it opens the profile screen.
@@ -107,6 +122,14 @@ private:
     float noticeTime_ = 0;
     std::optional<Action> action_;
     std::vector<std::string> sounds_;
+
+    // Music player.
+    gfx::TextureRegion musicTex_[5], nowPlayingTex_;
+    std::string nowPlaying_;
+    double musicPosition_ = 0, musicLength_ = 0;
+    std::optional<MusicAction> musicAction_;
+    float sinceSkip_ = 10.f;  // prev / next ignore presses within a second of the last one
+    int hitMusicButton(Vector2 p) const;
 
     void moveLogo(float toX, float length, bool bounce);
     void logoTapped();

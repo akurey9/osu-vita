@@ -18,6 +18,7 @@
 
 #include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -32,7 +33,7 @@ class SettingsScene {
 public:
     // ChangeName is kept for the host; General now offers SwitchProfile (Active Profile), ManageProfiles
     // (the profile screen) and LanguageChanged (Language).
-    enum class Action { ChangeName, Calibrate, RescanLibrary, SwitchProfile, ManageProfiles, LanguageChanged };
+    enum class Action { ChangeName, Calibrate, RescanLibrary, SwitchProfile, ManageProfiles, LanguageChanged, UsbTransfer };
 
     // `skins`: folder names under Skins/ (the default skin is offered first, as "Default").
     SettingsScene(data::Settings& settings, const UiResources& ui, std::vector<std::string> skins, int resWidth = 1280,
@@ -78,6 +79,7 @@ private:
         bool* toggle = nullptr;
         int* value = nullptr;  // slider value, or choice index
         int min = 0, max = 100, step = 1;
+        bool inverted = false;  // slider: shows max - value, and grows to the left (Background Dim)
         std::string unit;
         std::vector<std::string> labels;        // choice labels
         std::function<void(int)> onChoice;      // choice: apply index
@@ -119,6 +121,15 @@ private:
     } touch_;
     float lastMoveTime_ = 0, elapsed_ = 0;
     // A slider jumps to a tapped spot only on a double tap (a single tap or a swipe over it scrolls).
+    // Rows whose description is shown whole (a double tap on a description cut short by "...").
+    std::set<std::pair<int, int>> expanded_;  // (section, item)
+    int lastTextTapItem_ = -1;
+    float lastTextTapTime_ = -10;
+    bool isExpanded(size_t i) const { return expanded_.count({section_, static_cast<int>(i)}) != 0; }
+    float textMax(const Item& it) const;
+    std::vector<std::string> summaryLines(const Item& it) const;  // the description wrapped to the row
+    bool summaryCut(const Item& it) const;
+    int sliderShown(const Item& it) const { return it.inverted ? it.max - (*it.value - it.min) : *it.value; }
     int lastSliderTapItem_ = -1;
     float lastSliderTapTime_ = -10;
     Vector2 lastSliderTapPos_;

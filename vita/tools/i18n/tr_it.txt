@@ -261,3 +261,44 @@
 265|{l} + {r} per analizzare
 266|Tutte
 267|(nessuna)
+268|Trasferimento USB
+269|Impossibile avviare il trasferimento USB.
+270|Collega la Vita al computer con un cavo USB.
+271|La sua memoria appare come un’unità. Copia i file in queste cartelle:
+272|Beatmap (.osz)
+273|Skin (.osk)
+274|Immagini del profilo
+275|Quando hai finito, espelli l’unità sul computer, poi disconnetti qui.
+276|I nuovi file vengono importati appena disconnetti.
+277|Disconnetti
+278|{circle} Disconnetti
+279|{circle} Indietro
+280|Il driver USB è incluso in VitaShell, che non è installato (manca ux0:VitaShell/module/usbdevice.skprx).
+281|Questa memoria non è presente in questa Vita. Scegli un altro dispositivo USB in Impostazioni > Libreria.
+282|Impossibile avviare il driver USB. Attiva gli homebrew non sicuri nelle impostazioni di HENkaku.
+283|Impossibile avviare la memoria USB.
+284|Aspetta prima che il download finisca.
+285|Copia beatmap, skin e immagini del profilo da un computer via USB.
+286|Dispositivo USB
+287|La memoria che il computer vede durante il trasferimento USB.
+288|Scheda di memoria
+289|Metronomo
+290|Quando suonare il metronomo sopra la canzone.
+291|Con Nightcore
+292|Sempre
+293|Classifica in gioco
+294|Mostra i tuoi punteggi della beatmap durante la partita (R1).
+295|Inizia in muto
+296|Attiva metronomo
+297|Volume pieno alla combo
+298|Silenzia i suoni dei colpi
+299|Seme
+300|Nitidezza degli angoli
+301|Casuale
+302|Importa le tue mappe e skin [USB]
+303|Copia .osz / .osk via USB   {l} + {r} per analizzare
+304|Connetti
+305|USB: collega la Vita a un computer con un cavo
+306|Tocca Connetti, copia le immagini nella cartella Profile Pictures, poi disconnetti.   {l} + {r} per analizzare
+307|Oscuramento sfondo
+308|Quanto è scuro lo sfondo della beatmap durante la partita.

@@ -261,3 +261,44 @@
 265|{l} + {r} để quét
 266|Bất kỳ
 267|(không có)
+268|Truyền qua USB
+269|Không thể bắt đầu truyền qua USB.
+270|Kết nối Vita với máy tính bằng cáp USB.
+271|Bộ nhớ của máy hiện ra như một ổ đĩa. Hãy chép tệp vào các thư mục sau:
+272|Beatmap (.osz)
+273|Skin (.osk)
+274|Ảnh hồ sơ
+275|Khi xong, hãy tháo ổ đĩa trên máy tính rồi ngắt kết nối tại đây.
+276|Các tệp mới được nhập ngay khi bạn ngắt kết nối.
+277|Ngắt kết nối
+278|{circle} Ngắt kết nối
+279|{circle} Quay lại
+280|Trình điều khiển USB đi kèm VitaShell, mà VitaShell chưa được cài (thiếu ux0:VitaShell/module/usbdevice.skprx).
+281|Bộ nhớ này không có trong máy Vita này. Hãy chọn thiết bị USB khác trong Cài đặt > Thư viện.
+282|Không thể khởi động trình điều khiển USB. Hãy bật homebrew không an toàn trong cài đặt HENkaku.
+283|Không thể khởi động bộ nhớ USB.
+284|Hãy đợi tải xuống xong trước.
+285|Chép beatmap, skin và ảnh hồ sơ từ máy tính qua USB.
+286|Thiết bị USB
+287|Bộ nhớ mà máy tính nhìn thấy khi truyền qua USB.
+288|Thẻ nhớ
+289|Máy nhịp
+290|Khi nào phát máy nhịp cùng bài hát.
+291|Với Nightcore
+292|Luôn luôn
+293|Bảng xếp hạng trong game
+294|Hiện điểm của bạn trên beatmap khi đang chơi (R1).
+295|Bắt đầu tắt tiếng
+296|Bật máy nhịp
+297|Âm lượng đầy đủ ở combo
+298|Tắt tiếng âm thanh đánh
+299|Hạt giống
+300|Độ sắc của góc
+301|Ngẫu nhiên
+302|Nhập map và skin của bạn [USB]
+303|Sao chép .osz / .osk qua USB   {l} + {r} để quét
+304|Kết nối
+305|USB: nối Vita với máy tính bằng cáp
+306|Chạm Kết nối, chép ảnh vào thư mục Profile Pictures, rồi ngắt kết nối.   {l} + {r} để quét
+307|Làm tối nền
+308|Nền beatmap tối đến mức nào khi chơi.

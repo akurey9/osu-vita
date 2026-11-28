@@ -14,16 +14,16 @@
 //
 // Mod customization (ModCustomizationMenu) for the mods with settings that the Vita plays: Custom Speed
 // (rate 0.5x-2x), Difficulty Adjust (CS 0-15, AR 0-12.5, OD and HP 0-11, each "Default" or overridden)
-// and Flashlight (size, combo-based size): a panel over the menu, opened by the "Customize" button (START).
+// Flashlight (size, combo-based size), Muted and Random: a panel over the menu, opened by the "Customize" button (START).
 //
 // Not ported: presets, search, the multiplayer rules. Mods the Vita cannot play yet are shown disabled:
-// Random (not ported), Synesthesia (no visuals yet), Muted (no music fade yet).
 // Section titles come from a resource module that is not in the repository;
 // their English text is reconstructed.
 //
 // The Vita adds buttons: the D-pad moves a highlight over toggles, Cross
 // toggles, Square clears, Circle/Triangle closes.
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -95,7 +95,15 @@ public:
     bool canCustomize() const;  // an enabled mod has settings here
     bool customizeOpen() const { return customOpen_; }
     void openCustomize();
-    enum class Setting { Speed, Cs, Ar, Od, Hp, FlashlightSize, FlashlightCombo };
+    enum class Setting {
+        Speed, Cs, Ar, Od, Hp, FlashlightSize, FlashlightCombo,
+        MutedInverse, MutedMetronome, MutedCombo, MutedHitSounds,
+        RandomSeed, RandomAngle
+    };
+    static bool isToggleRow(Setting s) {
+        return s == Setting::FlashlightCombo || s == Setting::MutedInverse || s == Setting::MutedMetronome ||
+               s == Setting::MutedHitSounds;
+    }
     std::vector<Setting> settings() const;  // the panel's rows, for the enabled mods
     // A row's value as shown ("1.25x", "Default", "7.5", "On").
     std::string settingValue(Setting s) const;
@@ -130,6 +138,7 @@ private:
     bool customOpen_ = false;
     int customFocus_ = 0;
     int customDrag_ = -1;  // the row whose track is being dragged
+    int customScroll_ = 0;  // the first row shown when they do not all fit
     std::vector<std::string> sounds_;
 
     float topBarHeight() const { return 85; }
@@ -148,7 +157,12 @@ private:
     float panelX() const { return (width_ - 760) / 2; }
     float panelY() const;
     float panelHeight() const;
-    float rowY(size_t i) const { return panelY() + 70 + static_cast<float>(i) * 66; }
+    int visibleRows() const { return std::max(1, static_cast<int>((height_ - 40 - 126) / 66)); }
+    bool rowShown(size_t i) const {
+        return static_cast<int>(i) >= customScroll_ && static_cast<int>(i) < customScroll_ + visibleRows();
+    }
+    void keepFocusShown();
+    float rowY(size_t i) const { return panelY() + 70 + static_cast<float>(static_cast<int>(i) - customScroll_) * 66; }
     float trackX0() const { return panelX() + 300; }
     float trackX1() const { return panelX() + 600; }
     void settingRange(Setting s, float& min, float& max, float& step, float& value, bool& active) const;

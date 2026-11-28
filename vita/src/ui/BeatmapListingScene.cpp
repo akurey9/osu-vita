@@ -3,6 +3,7 @@
 #include "ui/BeatmapListingScene.h"
 
 #include <algorithm>
+#include <tuple>
 #include <cmath>
 #include <cstdio>
 
@@ -254,9 +255,13 @@ void BeatmapListingScene::touchUp(Vector2 p) {
         sounds_.push_back("menuclick");
         search(false);
     } else if (statusButton().contains(p)) press(Button::Status);
-    else if (importButton().contains(p)) {
+    else if (modeButton().contains(p)) {
         sounds_.push_back("menuclick");
-        importToggle_ = true;
+        usbMode_ = !usbMode_;
+        modeChanged_ = true;
+    } else if (importButton().contains(p)) {
+        sounds_.push_back("menuclick");
+        (usbMode_ ? usbRequest_ : importToggle_) = true;
     } else if (const int i = cardAt(p); i >= 0) {
         selected_ = i;
         if (previewButton(i).contains(p)) togglePreview(i);
@@ -317,6 +322,16 @@ bool BeatmapListingScene::takeQueryEditRequest() {
 bool BeatmapListingScene::takeBackRequest() {
     const bool r = back_;
     back_ = false;
+    return r;
+}
+bool BeatmapListingScene::takeModeChange() {
+    const bool r = modeChanged_;
+    modeChanged_ = false;
+    return r;
+}
+bool BeatmapListingScene::takeUsbRequest() {
+    const bool r = usbRequest_;
+    usbRequest_ = false;
     return r;
 }
 bool BeatmapListingScene::takeImportFtpToggle() {
@@ -426,7 +441,19 @@ void BeatmapListingScene::draw(gfx::SpriteBatch& b) const {
     button(sortButton(), tr("Sort:") + " " + tr(net::sortTypeName(query_.sort)), false);
     button(orderButton(), query_.descending ? "v" : "^", false);
     button(statusButton(), tr("Status:") + " " + tr(query_.status ? net::rankedStatusName(*query_.status) : "Any"), false);
-    button(importButton(), tr("Import your own - Maps and Skins [FTP]"), importFtpOn_);
+    {
+        // FTP | USB: the half in use is lit.
+        const Rect m = modeButton();
+        const Rect left{m.x, m.y, m.w / 2 - 2, m.h}, right{m.x + m.w / 2 + 2, m.y, m.w / 2 - 2, m.h};
+        for (const auto& [r, label, lit] : {std::tuple<Rect, const char*, bool>{left, "FTP", !usbMode_},
+                                            std::tuple<Rect, const char*, bool>{right, "USB", usbMode_}}) {
+            fillRoundedRect(b, r.x, r.y, r.w, r.h, 10, lit ? withAlpha(kAccent, 0.45f) : gfx::Rgba8{0x2C, 0x2E, 0x3E, 255});
+            small.draw(b, label, r.x + (r.w - small.measure(label).width) / 2, r.y + (r.h - small.lineHeight()) / 2,
+                       lit ? gfx::Rgba8{} : kSubtext);
+        }
+    }
+    button(importButton(), tr(usbMode_ ? "Import your own - Maps and Skins [USB]" : "Import your own - Maps and Skins [FTP]"),
+           importFtpOn_);
     {
         // The FTP address (or how to scan) beside the button, in the small font when it fits, else smaller.
         const Rect ib = importButton();

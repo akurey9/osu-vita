@@ -7,7 +7,7 @@ osu!droid
   https://github.com/osudroid/osu-droid (Apache License 2.0)
 
 PS Vita port
-  Akurey (AI-assisted)
+  Akurey
 
 osu!
   osu! is a game by Dean "peppy" Herbert (https://osu.ppy.sh). osu!vita is not affiliated with,
@@ -17,6 +17,7 @@ Libraries
   VitaSDK                  https://vitasdk.org
   vitaGL                   https://github.com/Rinnegatech/vitaGL
   FFmpeg (LGPL 2.1+)       https://ffmpeg.org
+  FFmpeg-vita (LGPL 2.1+)  https://github.com/fish47/FFmpeg-vita (fish47)
   LAME, mpg123 (LGPL)      https://lame.sourceforge.io, https://mpg123.de
   OpenSSL 1.1.1            https://www.openssl.org
   zlib                     https://zlib.net
@@ -27,6 +28,9 @@ Libraries
 Fonts (SIL Open Font License 1.1, see assets/fonts/OFL.txt)
   Nunito                   The Nunito Project Authors
   Noto Sans, Noto Sans JP, KR, SC, TC, Thai, Arabic   Google
+
+USB transfer
+  VitaShell's usbdevice driver (TheFloW)   https://github.com/TheOfficialFloW/VitaShell
 
 Beatmap downloads
   osu.direct and catboy.best (Mino) beatmap mirrors.

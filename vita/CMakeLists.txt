@@ -25,6 +25,8 @@ set(VITA_VERSION  "00.01")
 
 # ATTRIBUTE2=12 requests extended memory mode on supported firmware.
 set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")
+# The auth ID VitaShell's build uses: the system's USB storage driver (USB transfer) only starts for it.
+set(VITA_MAKE_FSELF_FLAGS "${VITA_MAKE_FSELF_FLAGS} -a 0x2808000000000000")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -57,6 +59,7 @@ set(ODV_CORE_SOURCES
   src/utils/Md5.cpp
   src/mods/ModSet.cpp
   src/mods/ModEffects.cpp
+  src/mods/ModRandom.cpp
   src/mods/ModSettings.cpp
   src/math/JavaNumbers.cpp
   src/utils/Json.cpp
@@ -87,6 +90,7 @@ set(ODV_CORE_SOURCES
   src/game/GameplaySession.cpp
   src/game/GameplayRenderer.cpp
   src/game/GameplayAudio.cpp
+  src/game/HudLeaderboard.cpp
   src/content/ZipArchive.cpp
   src/content/BeatmapImporter.cpp
   src/data/BeatmapLibrary.cpp
@@ -110,6 +114,7 @@ set(ODV_CORE_SOURCES
   src/ui/ProfilePanel.cpp
   src/ui/ButtonHints.cpp
   src/ui/I18n.cpp
+  src/ui/UsbScene.cpp
   src/game/TouchRouter.cpp
   src/platform/FileSystemUtil.cpp
   src/difficulty/DifficultyHitObject.cpp
@@ -133,10 +138,15 @@ set(ODV_SOURCES
   src/platform/vita/VitaFtpServer.cpp
   src/platform/vita/VitaRwLocks.cpp
   src/platform/vita/VitaFfmpegVideo.cpp
+  src/platform/vita/VitaUsbTransfer.cpp
   ${ODV_CORE_SOURCES}
 )
 
 add_executable(${PROJECT_NAME} ${ODV_SOURCES})
+# Room after the code for the import tables vita-elf-create appends to the code segment (the SDK's
+# linker script reserves __sce_headroom bytes there). Without it the data segment could start closer
+# than the tables need ("segment 1 overlaps"). Address space only: nothing extra is loaded.
+target_link_options(${PROJECT_NAME} PRIVATE -Wl,--defsym,__sce_headroom=0x10000)
 
 # Controls, display, audio output and kernel (linked by default). pthread backs
 # std::mutex in the audio engine (libstdc++ gthreads on VitaSDK).
@@ -152,6 +162,21 @@ target_link_libraries(${PROJECT_NAME}
   SceSysmodule_stub
 )
 
+# FFmpeg for beatmap videos. VitaSDK's own has no MP4 / FLV demuxer and no MS-MPEG4, WMV, FLV or VP6
+# decoder; FFmpeg-vita (https://github.com/fish47/FFmpeg-vita) built with tools/build_ffmpeg_vita.sh has them.
+# Point ODV_FFMPEG_PREFIX at its install folder to use it; otherwise VitaSDK's FFmpeg is used.
+set(ODV_FFMPEG_PREFIX "" CACHE PATH "Install prefix of FFmpeg-vita (empty: VitaSDK's FFmpeg)")
+if(ODV_FFMPEG_PREFIX AND EXISTS "${ODV_FFMPEG_PREFIX}/lib/libavcodec.a")
+  message(STATUS "Videos: FFmpeg-vita from ${ODV_FFMPEG_PREFIX}")
+  target_include_directories(${PROJECT_NAME} BEFORE PRIVATE "${ODV_FFMPEG_PREFIX}/include")
+  target_compile_definitions(${PROJECT_NAME} PRIVATE ODV_FFMPEG_FULL=1)
+  set(ODV_FFMPEG_LIBS
+    "${ODV_FFMPEG_PREFIX}/lib/libavformat.a" "${ODV_FFMPEG_PREFIX}/lib/libavcodec.a"
+    "${ODV_FFMPEG_PREFIX}/lib/libswscale.a" "${ODV_FFMPEG_PREFIX}/lib/libavutil.a")
+else()
+  set(ODV_FFMPEG_LIBS avformat avcodec swresample swscale avutil mp3lame)
+endif()
+
 if(ODV_RENDERER_VITAGL)
   # vitaGL's link set, checked against VitaSDK (GCC 15.2): static archives resolve left to
   # right, so the system stubs vitaGL calls follow it (display; the app manager, whose stub
@@ -161,10 +186,12 @@ if(ODV_RENDERER_VITAGL)
   target_link_libraries(${PROJECT_NAME}
     ssl crypto SceNet_stub SceNetCtl_stub
     SceAvPlayer_stub
+    SceVideodec_stub
+    SceUsbstorVStorDriver_stub SceMtpIfDriver_stub SceVshBridge_stub SceShellSvc_stub
     vitaGL vitashark SceShaccCgExt mathneon taihen_stub
     SceShaccCg_stub SceKernelDmacMgr_stub SceGxm_stub SceCommonDialog_stub
     SceIme_stub SceDisplay_stub SceAppMgr_stub
-    avformat avcodec swresample swscale avutil mp3lame mpg123
+    ${ODV_FFMPEG_LIBS} mpg123
     png jpeg z m
     # OpenSSL (and libstdc++, linked after the listed libraries) call into pthread: static archives are
     # searched once, left to right, so pthread comes after both.
@@ -183,7 +210,8 @@ endif()
 # ---------------------------------------------------------------------------
 # Packaging
 # ---------------------------------------------------------------------------
-vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})
+# UNSAFE: the app loads a kernel module (USB transfer uses VitaShell's usbdevice.skprx).
+vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME} UNSAFE)
 
 # The default skin (osu!droid's assets/gfx) goes into the VPK as app0:assets/gfx/*,
 # read by the gameplay harness through SkinTextureCache.
@@ -221,7 +249,8 @@ list(APPEND ODV_VPK_ASSETS FILE "${CMAKE_CURRENT_SOURCE_DIR}/assets/splash.jpg" 
 foreach(name cross circle square triangle start select up down left right)
   list(APPEND ODV_VPK_ASSETS FILE "${CMAKE_CURRENT_SOURCE_DIR}/assets/buttons/${name}.png" "assets/buttons/${name}.png")
 endforeach()
-foreach(name logo play solo options multi exit back beatmap_downloader download search flashlight_cursor)
+foreach(name logo play solo options multi exit back beatmap_downloader download search flashlight_cursor
+             music_prev music_play music_pause music_stop music_next music_np)
   list(APPEND ODV_VPK_ASSETS FILE "${CMAKE_CURRENT_SOURCE_DIR}/../assets/${name}.png" "assets/${name}.png")
 endforeach()
 

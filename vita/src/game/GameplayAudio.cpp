@@ -134,6 +134,14 @@ float GameplayAudio::hitSoundVolume() const {
     // ModMuted.volumeAt(combo) when it affects hit sounds.
     const Mod* muted = session_.statistics().mods.find(ModId::Muted);
     if (!muted || !muted->affectsHitSounds) return 1.f;
+    return mutedVolume();
+}
+
+float GameplayAudio::musicVolume() const { return mutedVolume(); }
+
+float GameplayAudio::mutedVolume() const {
+    const Mod* muted = session_.statistics().mods.find(ModId::Muted);
+    if (!muted) return 1.f;
     const float v = std::clamp(static_cast<float>(session_.statistics().getCombo()) /
                                    std::max(1.f, static_cast<float>(muted->muteComboCount)),
                                0.f, 1.f);
@@ -245,9 +253,47 @@ void GameplayAudio::onJudgement(const JudgementEvent& e) {
     }
 }
 
+void GameplayAudio::setMetronomeSwitch(int value) {
+    // GameScene: (switch 1 and Nightcore) or (Muted with its metronome) or switch 2.
+    const ModSet& mods = session_.statistics().mods;
+    const Mod* muted = mods.find(ModId::Muted);
+    metronome_ = (value == 1 && mods.has(ModId::NightCore)) || (muted && muted->enableMetronome) || value == 2;
+    lastBeatIndex_ = -1;
+}
+
+// Metronome.update: two ticks per beat from the active timing point; every 8 bars a kick and a
+// finish, a kick on each bar's first tick, a clap on the third, hats in between.
+void GameplayAudio::updateMetronome(float t) {
+    const auto& timing = session_.playableBeatmap().controlPoints.timing;
+    const double ms = static_cast<double>(t) * 1000.0;
+    const TimingControlPoint& tp = !timing.controlPoints.empty() && ms < timing.controlPoints.front().time
+                                       ? timing.controlPoints.front()
+                                       : timing.controlPointAt(ms);
+    const float playSeconds = t - static_cast<float>(tp.time / 1000);
+    if (playSeconds <= 0 || tp.msPerBeat <= 0) return;
+    const int beatIndex = static_cast<int>(playSeconds * 2 / static_cast<float>(tp.msPerBeat / 1000));
+    if (beatIndex < 0 || beatIndex == lastBeatIndex_) return;
+    lastBeatIndex_ = beatIndex;
+    const float volume = session_.statistics().mods.has(ModId::Muted) ? 1.f - mutedVolume() : 1.f;
+    auto tick = [&](const char* name) { playOne(bank_.sound(name), name, volume); };
+    const int signature = std::max(1, tp.timeSignature);
+    const int beatInBar = beatIndex % signature;
+    if (beatIndex % (8 * signature) == 0) {
+        tick("nightcore-kick");
+        if (beatIndex > 0) tick("nightcore-finish");
+    } else if (beatInBar % 4 == 0) {
+        tick("nightcore-kick");
+    } else if (beatInBar % 4 == 2) {
+        tick("nightcore-clap");
+    } else {
+        tick("nightcore-hat");
+    }
+}
+
 void GameplayAudio::update() {
     const float t = session_.currentTime();
     lastTime_ = t;
+    if (metronome_) updateMetronome(t);
     const float volume = hitSoundVolume();
 
     // ComboBurst's vocals: "comboburst", then "comboburst-0".."-9" in turn, at volume 0.8, at combos 30,

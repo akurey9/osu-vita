@@ -136,7 +136,9 @@ private:
     };
     struct BodyCache {
         float start = -1, end = -1;
-        gfx::SliderBodyLayers layers;
+        gfx::SliderBodyMesh mesh;      // the whole body, triangulated once
+        gfx::SliderBodyLayers partial;  // a snaking range, rebuilt in place
+        bool whole = false;             // the current range is the whole body (draw mesh.full)
     };
     // Per-object presentation state, kept from frame to frame.
     struct ObjectState {
@@ -222,6 +224,7 @@ private:
     int flLastCombo_ = -1;
     void drawFlashlight(gfx::SpriteBatch& b, float t, float dt);
     std::vector<gfx::Rgba8> comboColors_;
+    bool synesthesia_ = false;  // ModSynesthesia: colours by beat snap
     gfx::Rgba8 sliderBorderColor_;
     std::map<char, gfx::TextureRegion> numberFont_, scoreFont_, comboFont_;
     float scale_ = 1;  // GameScene.scale

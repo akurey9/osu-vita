@@ -21,7 +21,7 @@ public:
     int text(int x, int y, const std::string& s, uint32_t abgr, int maxWidth = 960 - 64);
     void present();
 
-    // Shows a titled message until START+SELECT is held (then returns).
+    // Shows a titled message until START + L1 is held (then returns).
     static void showAndWait(VitaInput& input, const std::string& title, const std::vector<std::string>& lines);
 
 private:

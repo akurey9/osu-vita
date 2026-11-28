@@ -1,4 +1,5 @@
 #include "game/GameplaySession.h"
+#include "mods/ModRandom.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1020,6 +1021,8 @@ GameplaySession::GameplaySession(const Beatmap& parsed, ModSet mods, GameplayCon
     ModSet relevant;
     for (const Mod& m : mods.all())
         if (m.isRelevant()) relevant.add(m);
+    // ModRandom picks its seed on the first play; it is kept in the statistics so the replay matches.
+    if (Mod* random = relevant.find(ModId::Random); random && !random->seed) random->seed = newRandomSeed();
 
     playable_ = parsed.convert(GameMode::Droid, relevant);
     Impl& I = *impl_;

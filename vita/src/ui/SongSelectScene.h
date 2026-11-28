@@ -69,6 +69,7 @@ public:
         filterFocus_ = 0;
     }
     bool takeSettingsRequest();
+    bool takeProfileRequest();  // the profile panel was tapped: the profile screen
 
     // SongMenu's sort orders (SortOrder) and search filter (the words must all appear in the title,
     // artist, creator, version, tags or source of one of the set's beatmaps).
@@ -196,7 +197,7 @@ private:
     std::optional<double> starsOverride_;
     bool standardStars_ = false;
     std::function<void(size_t)> difficultyRequest_;
-    bool filterOpen_ = false, settingsRequest_ = false;
+    bool filterOpen_ = false, settingsRequest_ = false, profileRequest_ = false;
     int filterFocus_ = 0;
     int pressedBottom_ = -1;  // a bottom button held (its "-over" image shows)
     float bottomButtonX(int index) const;
@@ -248,6 +249,7 @@ private:
     void updateInfo(const data::BeatmapInfo& b);
     int hitItem(Vector2 p, int& difficulty) const;
     bool hitBack(Vector2 p) const;
+    bool hitProfile(Vector2 p) const;
     void drawSetItem(gfx::SpriteBatch& b, const Item& item) const;
     void drawDifficulty(gfx::SpriteBatch& b, size_t libraryIndex, Vector2 pos, bool selected) const;
 };

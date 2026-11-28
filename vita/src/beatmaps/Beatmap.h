@@ -74,7 +74,6 @@ public:
     // Port of Beatmap.convert + BeatmapConverter: a fresh copy of the hit
     // objects with defaults re-applied for `mode` and the mods applied.
     // Mods are stateful (time ramps, HD/TC first object), as in Kotlin.
-    // Throws std::invalid_argument for ModRandom (not ported yet).
     std::unique_ptr<Beatmap> convert(GameMode mode, const ModSet& mods) const;
 
     // Beatmap.calculateMaximumScore(mods).

@@ -111,7 +111,6 @@ void SettingsScene::build() {
     // General > Active Profile: the profiles by name (the player name alone until the host sets them).
     Item activeProfile{K::Choice};
     activeProfile.title = tr("Active Profile");
-    activeProfile.summary = tr("The profile your scores, name and picture belong to.");
     activeProfile.labels = profiles_.empty() ? std::vector<std::string>{s_.playerName} : profiles_;
     activeProfile.choiceIndex = [this] { return profileIndex_; };
     activeProfile.onChoice = [this](int i) {
@@ -121,7 +120,6 @@ void SettingsScene::build() {
     // General > Language: each language by its own name.
     Item language{K::Choice};
     language.title = tr("Language");
-    language.summary = tr("The language of the game's menus.");
     for (const auto& l : i18n::languages()) language.labels.push_back(l.nativeName);
     language.choiceIndex = [this] { return i18n::languageIndex(s_.language); };
     language.onChoice = [this](int i) {
@@ -133,7 +131,7 @@ void SettingsScene::build() {
     general.items = {
         header("Profile"),
         activeProfile,
-        action("Manage Profiles", "Create, rename and delete profiles, and choose their pictures.", Action::ManageProfiles),
+        action("Manage Profiles", "", Action::ManageProfiles),
         header("Language"),
         language,
         header("Difficulty"),
@@ -147,8 +145,13 @@ void SettingsScene::build() {
         toggle("Show First Approach Circle", "Show the first object's approach circle with Hidden and Traceable.",
                &s_.showFirstApproachCircle),
         header("Background"),
-        slider("Background Brightness", "How bright the beatmap background is during gameplay.", &s_.backgroundBrightness, 0,
-               100, "%"),
+        [&] {
+            // Stored as the brightness ("bgbrightness", as osu!droid); shown as the dim: right darkens.
+            Item dim = slider("Background Dim", "How dark the beatmap background is during gameplay.", &s_.backgroundBrightness,
+                              0, 100, "%");
+            dim.inverted = true;
+            return dim;
+        }(),
         toggle("Keep Background Aspect Ratio", "Fit the background to the screen height instead of filling the width.",
                &s_.keepBackgroundAspectRatio),
         toggle("Background Video", "Play the beatmap's video behind gameplay (MP4, AVI and MKV videos).", &s_.enableVideo),
@@ -160,6 +163,7 @@ void SettingsScene::build() {
         toggle("Display Playfield Border", "Outline a smaller playfield.", &s_.displayPlayfieldBorder),
         header("HUD"),
         toggle("Hide In-Game UI", "Hide the score, combo, accuracy and health bar.", &s_.hideInGameUI),
+        toggle("In-Game Leaderboard", "Show your scores on the beatmap during a play (R1).", &s_.showLeaderboard),
         toggle("Display Score Statistics", "Show the 300/100/50/miss counts during gameplay.", &s_.displayScoreStatistics),
         header("Combo Colours"),
         toggle("Use Custom Combo Colours", "Use these colours instead of the beatmap's.", &s_.useCustomColors),
@@ -219,6 +223,8 @@ void SettingsScene::build() {
         slider("Offset", "Moves the beatmap later (positive) or earlier (negative).", &s_.offset, -750, 750, " ms"),
         action("Offset Calibration", "Tap along to a metronome to measure your offset.", Action::Calibrate),
         header("Effect"),
+        choice("Metronome", "When to play the metronome over the song.", &s_.metronomeSwitch,
+               {"Off", "With Nightcore", "Always"}),
         toggle("Shift Pitch with Rate", "Speed-changing mods also change the pitch.", &s_.shiftPitchInRateChange),
         header("Miscellaneous"),
         toggle("Beatmap Hit Sounds", "Use the hit sounds a beatmap brings.", &s_.beatmapSounds),
@@ -234,6 +240,8 @@ void SettingsScene::build() {
         toggle("Force Romanized Metadata", "Show titles and artists in Latin letters.", &s_.forceRomanized),
         header("Storage"),
         action("Rescan Library", "Read every beatmap folder again.", Action::RescanLibrary),
+        action("USB Transfer", "Copy beatmaps, skins and profile pictures from a computer over USB.", Action::UsbTransfer),
+        choice("USB Device", "The storage your computer sees during USB transfer.", &s_.usbDevice, {"Memory Card", "SD2Vita", "PSVSD"}),
     };
     sections_.push_back(std::move(library));
 
@@ -258,11 +266,59 @@ void SettingsScene::build() {
 // ------------------------------------------------------------------------------------------------
 
 float SettingsScene::itemHeight(const Item& item) const {
+    float extra = 0;
+    const auto& items = sections_[static_cast<size_t>(section_)].items;
+    const size_t index = static_cast<size_t>(&item - items.data());
+    if (index < items.size() && isExpanded(index)) {
+        const size_t lines = summaryLines(item).size();
+        if (lines > 1) extra = static_cast<float>(lines - 1) * ui_.smallFont().lineHeight();
+    }
     switch (item.kind) {
         case Item::Kind::Header: return kHeaderHeight;
-        case Item::Kind::Slider: return kSliderHeight;
-        default: return kRowHeight;
+        case Item::Kind::Slider: return kSliderHeight + extra;
+        default: return kRowHeight + extra;
     }
+}
+
+float SettingsScene::textMax(const Item& it) const {
+    return kListRight - kListX - (it.kind == Item::Kind::Slider ? 140 : 340);
+}
+
+bool SettingsScene::summaryCut(const Item& it) const {
+    return !it.summary.empty() && ui_.smallFont().measure(it.summary).width > textMax(it);
+}
+
+// The description in lines that fit the row: by words, or by characters where there are no spaces (CJK, Thai).
+std::vector<std::string> SettingsScene::summaryLines(const Item& it) const {
+    const gfx::BitmapFont& font = ui_.smallFont();
+    const float maxW = textMax(it);
+    std::vector<std::string> lines;
+    std::string line;
+    auto fits = [&](const std::string& s) { return font.measure(s).width <= maxW; };
+    size_t i = 0;
+    const std::string& text = it.summary;
+    while (i < text.size()) {
+        // The next word (with its trailing space), or a single UTF-8 character when it does not fit alone.
+        size_t j = text.find(' ', i);
+        j = j == std::string::npos ? text.size() : j + 1;
+        std::string word = text.substr(i, j - i);
+        if (!fits(word)) {
+            size_t k = i + 1;
+            while (k < text.size() && (static_cast<unsigned char>(text[k]) & 0xC0) == 0x80) ++k;
+            word = text.substr(i, k - i);
+            j = k;
+        }
+        if (!line.empty() && !fits(line + word)) {
+            while (!line.empty() && line.back() == ' ') line.pop_back();
+            lines.push_back(line);
+            line.clear();
+        }
+        line += word;
+        i = j;
+    }
+    while (!line.empty() && line.back() == ' ') line.pop_back();
+    if (!line.empty()) lines.push_back(line);
+    return lines;
 }
 
 float SettingsScene::itemY(size_t i) const {
@@ -337,7 +393,7 @@ void SettingsScene::adjust(int index, int direction) {
     Item& it = items[static_cast<size_t>(index)];
     switch (it.kind) {
         case Item::Kind::Slider: {
-            const int v = std::clamp(*it.value + direction * it.step, it.min, it.max);
+            const int v = std::clamp(*it.value + (it.inverted ? -direction : direction) * it.step, it.min, it.max);
             if (v != *it.value) {
                 *it.value = v;
                 markChanged();
@@ -380,6 +436,7 @@ void SettingsScene::setSliderFromX(int index, float x) {
     const float f = std::clamp((x - x0) / (x1 - x0), 0.f, 1.f);
     int v = it.min + static_cast<int>(std::lround(f * static_cast<float>(it.max - it.min) / it.step)) * it.step;
     v = std::clamp(v, it.min, it.max);
+    if (it.inverted) v = it.max - (v - it.min);
     if (v != *it.value) {
         *it.value = v;
         markChanged();
@@ -461,9 +518,9 @@ void SettingsScene::touchDown(Vector2 p) {
         // A press on a slider's knob (the white dot) grabs it; elsewhere on the bar nothing changes yet, so the
         // list can be scrolled over sliders (a double tap on the bar jumps there, see touchUp).
         const float y = itemY(static_cast<size_t>(touch_.item)) - scroll_;
-        if (it.kind == Item::Kind::Slider && p.y > y + kSliderHeight * 0.5f) {
+        if (it.kind == Item::Kind::Slider && p.y > y + itemHeight(it) - kSliderHeight * 0.5f) {
             const float x0 = kListX + 24, x1 = kListRight - 150;
-            const float f = it.max > it.min ? static_cast<float>(*it.value - it.min) / static_cast<float>(it.max - it.min) : 0;
+            const float f = it.max > it.min ? static_cast<float>(sliderShown(it) - it.min) / static_cast<float>(it.max - it.min) : 0;
             const float knobX = x0 + (x1 - x0) * f;
             if (std::fabs(p.x - knobX) <= 40) {
                 touch_.sliding = true;
@@ -500,6 +557,26 @@ void SettingsScene::touchUp(Vector2 p) {
             sounds_.push_back("menuback");
         } else if (touch_.tab >= 0 && hitTab(p) == touch_.tab) {
             selectSection(touch_.tab);
+        } else if (touch_.item >= 0 && hitItem(p) == touch_.item && [&] {
+                       const Item& it = sections_[static_cast<size_t>(section_)].items[static_cast<size_t>(touch_.item)];
+                       const float top = itemY(static_cast<size_t>(touch_.item)) - scroll_;
+                       const bool onText = (summaryCut(it) || isExpanded(static_cast<size_t>(touch_.item))) &&
+                                           p.x < kListX + 12 + textMax(it) && p.y >= top + 44 &&
+                                           (it.kind != Item::Kind::Slider || p.y < top + itemHeight(it) - kSliderHeight * 0.5f);
+                       if (!onText) return false;
+                       focus_ = touch_.item;
+                       if (lastTextTapItem_ == touch_.item && elapsed_ - lastTextTapTime_ < 0.4f) {
+                           const std::pair<int, int> key{section_, touch_.item};
+                           if (!expanded_.erase(key)) expanded_.insert(key);
+                           scroll_ = std::clamp(scroll_, 0.f, maxScroll());
+                           lastTextTapItem_ = -1;
+                       } else {
+                           lastTextTapItem_ = touch_.item;
+                           lastTextTapTime_ = elapsed_;
+                       }
+                       return true;
+                   }()) {
+            // The description took the tap.
         } else if (touch_.item >= 0 && hitItem(p) == touch_.item) {
             focus_ = touch_.item;
             const Item& it = sections_[static_cast<size_t>(section_)].items[static_cast<size_t>(touch_.item)];
@@ -509,7 +586,7 @@ void SettingsScene::touchUp(Vector2 p) {
                 adjust(touch_.item, -1);
             else if (it.kind != Item::Kind::Slider)
                 activate(touch_.item);
-            else if (p.y > itemY(static_cast<size_t>(touch_.item)) - scroll_ + kSliderHeight * 0.5f) {
+            else if (p.y > itemY(static_cast<size_t>(touch_.item)) - scroll_ + itemHeight(it) - kSliderHeight * 0.5f) {
                 // A double tap on the bar: the knob jumps to it.
                 if (lastSliderTapItem_ == touch_.item && elapsed_ - lastSliderTapTime_ < 0.4f && p.getDistance(lastSliderTapPos_) < 60) {
                     setSliderFromX(touch_.item, p.x);
@@ -582,9 +659,21 @@ void SettingsScene::draw(gfx::SpriteBatch& b) const {
         fillRoundedRect(b, kListX - 12, y + 4, kListRight - kListX + 24, h - 8, 12,
                         focused ? withAlpha(kAccent, 0.16f) : gfx::Rgba8{0x1E, 0x1E, 0x2A, 255});
         const float valueRight = kListRight - 8;
-        const float textMax = kListRight - kListX - (it.kind == Item::Kind::Slider ? 140 : 340);
-        titleFont.draw(b, titleFont.ellipsize(it.title, textMax), kListX + 12, y + 14, kText);
-        if (!it.summary.empty()) small.draw(b, small.ellipsize(it.summary, textMax), kListX + 12, y + 52, kSubtext);
+        const float textMax = this->textMax(it);
+        // Without a description the title sits in the middle of its row.
+        titleFont.draw(b, titleFont.ellipsize(it.title, textMax), kListX + 12,
+                       it.summary.empty() ? y + (h - titleFont.lineHeight()) / 2 : y + 14, kText);
+        if (!it.summary.empty()) {
+            if (isExpanded(i)) {
+                float ly = y + 52;
+                for (const std::string& line : summaryLines(it)) {
+                    small.draw(b, line, kListX + 12, ly, kSubtext);
+                    ly += small.lineHeight();
+                }
+            } else {
+                small.draw(b, small.ellipsize(it.summary, textMax), kListX + 12, y + 52, kSubtext);
+            }
+        }
 
         switch (it.kind) {
             case Item::Kind::Toggle: {
@@ -598,11 +687,12 @@ void SettingsScene::draw(gfx::SpriteBatch& b) const {
             }
             case Item::Kind::Slider: {
                 const float x0 = kListX + 24, x1 = kListRight - 150, by = y + h - 30;
-                const float f = it.max > it.min ? static_cast<float>(*it.value - it.min) / static_cast<float>(it.max - it.min) : 0;
+                const int shown = sliderShown(it);
+                const float f = it.max > it.min ? static_cast<float>(shown - it.min) / static_cast<float>(it.max - it.min) : 0;
                 fillRoundedRect(b, x0, by - 4, x1 - x0, 8, 4, kTrack);
                 fillRoundedRect(b, x0, by - 4, (x1 - x0) * f, 8, 4, kAccent);
                 fillRoundedRect(b, x0 + (x1 - x0) * f - 12, by - 12, 24, 24, 12, kText);
-                const std::string v = std::to_string(*it.value) + it.unit;
+                const std::string v = std::to_string(shown) + it.unit;
                 const auto m = titleFont.measure(v);
                 titleFont.draw(b, v, valueRight - m.width, by - m.height / 2, kText);
                 break;

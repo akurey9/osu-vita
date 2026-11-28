@@ -261,3 +261,44 @@
 265|{l} + {r} para verificar
 266|Qualquer
 267|(nenhuma)
+268|Transferência USB
+269|Não foi possível iniciar a transferência USB.
+270|Conecte o Vita ao computador com um cabo USB.
+271|O armazenamento dele aparece como uma unidade. Copie seus arquivos para estas pastas:
+272|Beatmaps (.osz)
+273|Skins (.osk)
+274|Fotos de perfil
+275|Quando terminar, ejete a unidade no computador e desconecte aqui.
+276|Os arquivos novos são importados assim que você desconecta.
+277|Desconectar
+278|{circle} Desconectar
+279|{circle} Voltar
+280|O driver USB vem com o VitaShell, que não está instalado (falta ux0:VitaShell/module/usbdevice.skprx).
+281|Esse armazenamento não está neste Vita. Escolha outro dispositivo USB em Configurações > Biblioteca.
+282|Não foi possível iniciar o driver USB. Ative o homebrew não seguro nas configurações do HENkaku.
+283|Não foi possível iniciar o armazenamento USB.
+284|Espere o download terminar primeiro.
+285|Copie beatmaps, skins e fotos de perfil de um computador por USB.
+286|Dispositivo USB
+287|O armazenamento que o computador vê durante a transferência USB.
+288|Cartão de memória
+289|Metrônomo
+290|Quando tocar o metrônomo junto com a música.
+291|Com Nightcore
+292|Sempre
+293|Placar na partida
+294|Mostra suas pontuações do beatmap durante a partida (R1).
+295|Começar sem som
+296|Ativar metrônomo
+297|Volume final no combo
+298|Silenciar sons de acerto
+299|Semente
+300|Nitidez dos ângulos
+301|Aleatório
+302|Importe os seus: mapas e skins [USB]
+303|Copie .osz / .osk por USB   {l} + {r} para verificar
+304|Conectar
+305|USB: conecte o Vita a um computador com um cabo
+306|Toque em Conectar, copie as imagens para a pasta Profile Pictures e desconecte.   {l} + {r} para verificar
+307|Escurecer fundo
+308|O quanto o fundo do beatmap fica escuro durante a partida.

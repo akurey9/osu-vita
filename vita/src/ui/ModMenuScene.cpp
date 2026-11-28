@@ -1,4 +1,5 @@
 #include "ui/ButtonHints.h"
+#include "mods/ModRandom.h"
 #include "ui/I18n.h"
 #include "ui/ModMenuScene.h"
 
@@ -57,18 +58,18 @@ const std::vector<ModInfo>& modMenuEntries() {
         {ModId::HardRock, "Hard Rock", "Everything just got a bit harder...", T::DifficultyIncrease, true, true},
         {ModId::Hidden, "Hidden", "Play with no approach circles and fading circles/sliders.", T::DifficultyIncrease, true, true},
         {ModId::Mirror, "Mirror", "Flip objects on the chosen axes.", T::Conversion, false, true},
-        {ModId::Muted, "Muted", "Can you still feel the rhythm without music?", T::Fun, false, false},
+        {ModId::Muted, "Muted", "Can you still feel the rhythm without music?", T::Fun, false, true},
         {ModId::NightCore, "Nightcore", "Uguuuuuuuu...", T::DifficultyIncrease, true, true},
         {ModId::NoFail, "No Fail", "You can't fail, no matter what.", T::DifficultyReduction, true, true},
         {ModId::Perfect, "Perfect", "SS or quit.", T::DifficultyIncrease, true, true},
         {ModId::Precise, "Precise", "Ultimate rhythm gamer timing.", T::DifficultyIncrease, true, true},
-        {ModId::Random, "Random", "It never gets boring!", T::Conversion, false, false},
+        {ModId::Random, "Random", "It never gets boring!", T::Conversion, false, true},
         {ModId::ReallyEasy, "Really Easy", "Everything just got easier...", T::DifficultyReduction, false, true},
         {ModId::Relax, "Relax", "You don't need to tap. Give your tapping fingers a break from the heat of things.",
          T::Automation, false, true},
         {ModId::ScoreV2, "Score V2", "A different scoring mode from what you have known.", T::Conversion, false, true},
         {ModId::SuddenDeath, "Sudden Death", "Miss and fail.", T::DifficultyIncrease, true, true},
-        {ModId::Synesthesia, "Synesthesia", "Colors hit objects based on the rhythm.", T::Fun, false, false},
+        {ModId::Synesthesia, "Synesthesia", "Colors hit objects based on the rhythm.", T::Fun, false, true},
         {ModId::Traceable, "Traceable", "Put your faith in the approach circles...", T::DifficultyIncrease, false, true},
         {ModId::WindDown, "Wind Down", "Sloooow doooown...", T::Fun, false, true},
         {ModId::WindUp, "Wind Up", "Can you keep up?", T::Fun, false, true},
@@ -224,6 +225,9 @@ std::vector<ModMenuScene::Setting> ModMenuScene::settings() const {
     if (mods_.has(ModId::CustomSpeed)) out.push_back(Setting::Speed);
     if (mods_.has(ModId::DifficultyAdjust)) out.insert(out.end(), {Setting::Cs, Setting::Ar, Setting::Od, Setting::Hp});
     if (mods_.has(ModId::Flashlight)) out.insert(out.end(), {Setting::FlashlightSize, Setting::FlashlightCombo});
+    if (mods_.has(ModId::Muted))
+        out.insert(out.end(), {Setting::MutedInverse, Setting::MutedMetronome, Setting::MutedCombo, Setting::MutedHitSounds});
+    if (mods_.has(ModId::Random)) out.insert(out.end(), {Setting::RandomSeed, Setting::RandomAngle});
     return out;
 }
 
@@ -231,10 +235,20 @@ void ModMenuScene::openCustomize() {
     if (!canCustomize()) return;
     customOpen_ = true;
     customFocus_ = 0;
+    customScroll_ = 0;
     sounds_.push_back("click-short-confirm");
 }
 
-float ModMenuScene::panelHeight() const { return 70 + static_cast<float>(settings().size()) * 66 + 56; }
+void ModMenuScene::keepFocusShown() {
+    const int n = static_cast<int>(settings().size());
+    if (customFocus_ < customScroll_) customScroll_ = customFocus_;
+    if (customFocus_ >= customScroll_ + visibleRows()) customScroll_ = customFocus_ - visibleRows() + 1;
+    customScroll_ = std::clamp(customScroll_, 0, std::max(0, n - visibleRows()));
+}
+
+float ModMenuScene::panelHeight() const {
+    return 70 + static_cast<float>(std::min(static_cast<int>(settings().size()), visibleRows())) * 66 + 56;
+}
 float ModMenuScene::panelY() const { return std::max(20.f, (height_ - panelHeight()) / 2); }
 
 void ModMenuScene::settingRange(Setting s, float& min, float& max, float& step, float& value, bool& active) const {
@@ -279,6 +293,33 @@ void ModMenuScene::settingRange(Setting s, float& min, float& max, float& step, 
             m = mods_.find(ModId::Flashlight);
             value = m && m->comboBasedSize ? 1.f : 0.f;
             return;
+        case Setting::MutedInverse:
+        case Setting::MutedMetronome:
+        case Setting::MutedHitSounds: {
+            min = 0, max = 1, step = 1;
+            m = mods_.find(ModId::Muted);
+            const bool on = m && (s == Setting::MutedInverse ? m->inverseMuting
+                                  : s == Setting::MutedMetronome ? m->enableMetronome
+                                                                 : m->affectsHitSounds);
+            value = on ? 1.f : 0.f;
+            return;
+        }
+        case Setting::MutedCombo:
+            m = mods_.find(ModId::Muted);
+            min = m && m->inverseMuting ? 1.f : 0.f, max = 500, step = 1;
+            value = m ? static_cast<float>(m->muteComboCount) : 100.f;
+            return;
+        case Setting::RandomSeed:
+            min = 0, max = 999999, step = 1;
+            m = mods_.find(ModId::Random);
+            active = m && m->seed.has_value();
+            value = active ? static_cast<float>(*m->seed) : 0.f;
+            return;
+        case Setting::RandomAngle:
+            min = 1, max = 10, step = 0.1f;
+            m = mods_.find(ModId::Random);
+            value = m ? m->angleSharpness : 7.f;
+            return;
     }
 }
 
@@ -308,6 +349,24 @@ void ModMenuScene::setSettingValue(Setting s, float v) {
         case Setting::FlashlightCombo:
             if ((m = mods_.find(ModId::Flashlight))) m->comboBasedSize = v >= 0.5f;
             break;
+        case Setting::MutedInverse:
+            if ((m = mods_.find(ModId::Muted))) m->setInverseMuting(v >= 0.5f);
+            break;
+        case Setting::MutedMetronome:
+            if ((m = mods_.find(ModId::Muted))) m->enableMetronome = v >= 0.5f;
+            break;
+        case Setting::MutedHitSounds:
+            if ((m = mods_.find(ModId::Muted))) m->affectsHitSounds = v >= 0.5f;
+            break;
+        case Setting::MutedCombo:
+            if ((m = mods_.find(ModId::Muted))) m->setMuteComboCount(static_cast<int>(std::lround(v)));
+            break;
+        case Setting::RandomSeed:
+            if ((m = mods_.find(ModId::Random))) m->setSeed(static_cast<int>(std::lround(v)));
+            break;
+        case Setting::RandomAngle:
+            if ((m = mods_.find(ModId::Random))) m->setAngleSharpness(v);
+            break;
     }
     changed_ = true;
     recalculate();
@@ -317,7 +376,7 @@ void ModMenuScene::adjustSetting(Setting s, int steps) {
     float min, max, step, value;
     bool active;
     settingRange(s, min, max, step, value, active);
-    if (s == Setting::FlashlightCombo) {
+    if (isToggleRow(s)) {
         toggleSetting(s);
         return;
     }
@@ -345,8 +404,20 @@ void ModMenuScene::toggleSetting(Setting s) {
             }
             break;
         case Setting::FlashlightCombo:
-            if ((m = mods_.find(ModId::Flashlight))) {
-                m->comboBasedSize = !m->comboBasedSize;
+        case Setting::MutedInverse:
+        case Setting::MutedMetronome:
+        case Setting::MutedHitSounds: {
+            float min, max, step, value;
+            bool active;
+            settingRange(s, min, max, step, value, active);
+            setSettingValue(s, value >= 0.5f ? 0.f : 1.f);
+            break;
+        }
+        case Setting::RandomSeed:
+            // The name: a fixed seed <-> a new one every play.
+            if ((m = mods_.find(ModId::Random))) {
+                if (m->seed) m->setSeed(std::nullopt);
+                else m->setSeed(static_cast<int>(static_cast<uint32_t>(newRandomSeed()) % 1000000u));
                 changed_ = true;
                 recalculate();
             }
@@ -364,7 +435,15 @@ std::string ModMenuScene::settingValue(Setting s) const {
     switch (s) {
         case Setting::Speed: std::snprintf(buf, sizeof buf, "%.2fx", value); return buf;
         case Setting::FlashlightSize: std::snprintf(buf, sizeof buf, "%.1fx", value); return buf;
-        case Setting::FlashlightCombo: return tr(value >= 0.5f ? "On" : "Off");
+        case Setting::FlashlightCombo:
+        case Setting::MutedInverse:
+        case Setting::MutedMetronome:
+        case Setting::MutedHitSounds: return tr(value >= 0.5f ? "On" : "Off");
+        case Setting::MutedCombo: std::snprintf(buf, sizeof buf, "%d", static_cast<int>(value)); return buf;
+        case Setting::RandomSeed:
+            if (!active) return tr("Random");
+            std::snprintf(buf, sizeof buf, "%d", static_cast<int>(value));
+            return buf;
         default:
             if (!active) return tr("Default");
             std::snprintf(buf, sizeof buf, "%.1f", value);
@@ -383,6 +462,12 @@ const char* settingName(ModMenuScene::Setting s) {
         case S::Hp: return "Health drain";
         case S::FlashlightSize: return "Flashlight size";
         case S::FlashlightCombo: return "Change size with combo";
+        case S::MutedInverse: return "Start muted";
+        case S::MutedMetronome: return "Enable metronome";
+        case S::MutedCombo: return "Final volume at combo";
+        case S::MutedHitSounds: return "Mute hit sounds";
+        case S::RandomSeed: return "Seed";
+        case S::RandomAngle: return "Angle sharpness";
     }
     return "";
 }
@@ -392,11 +477,12 @@ void ModMenuScene::customTouchDown(Vector2 p) {
     const auto rows = settings();
     customDrag_ = -1;
     for (size_t i = 0; i < rows.size(); ++i) {
+        if (!rowShown(i)) continue;
         const float y = rowY(i);
         if (p.y < y || p.y >= y + 60 || p.x < panelX() || p.x >= panelX() + 760) continue;
         customFocus_ = static_cast<int>(i);
         const Setting s = rows[i];
-        if (s == Setting::FlashlightCombo) {
+        if (isToggleRow(s)) {
             toggleSetting(s);
         } else if (p.x >= trackX0() - 56 && p.x < trackX0() - 8) {
             adjustSetting(s, -1);
@@ -440,6 +526,7 @@ void ModMenuScene::drawCustomize(gfx::SpriteBatch& b) const {
     middle.draw(b, tr("Customize mods"), x + 24, y + 20, kAccent);
     const auto rows = settings();
     for (size_t i = 0; i < rows.size(); ++i) {
+        if (!rowShown(i)) continue;
         const Setting s = rows[i];
         const float ry = rowY(i);
         const bool focused = static_cast<int>(i) == customFocus_;
@@ -447,7 +534,7 @@ void ModMenuScene::drawCustomize(gfx::SpriteBatch& b) const {
         small.draw(b, tr(settingName(s)), x + 28, ry + (60 - small.lineHeight()) / 2, kAccent);
         const std::string value = settingValue(s);
         small.draw(b, value, x + 760 - 28 - small.measure(value).width, ry + (60 - small.lineHeight()) / 2, kAccent);
-        if (s == Setting::FlashlightCombo) continue;
+        if (isToggleRow(s)) continue;
         float min, max, step, v;
         bool active;
         settingRange(s, min, max, step, v, active);
@@ -558,8 +645,14 @@ void ModMenuScene::press(Button b) {
         customFocus_ = std::clamp(customFocus_, 0, static_cast<int>(rows.size()) - 1);
         const Setting s = rows[static_cast<size_t>(customFocus_)];
         switch (b) {
-            case Button::Up: customFocus_ = std::max(0, customFocus_ - 1); break;
-            case Button::Down: customFocus_ = std::min(static_cast<int>(rows.size()) - 1, customFocus_ + 1); break;
+            case Button::Up:
+                customFocus_ = std::max(0, customFocus_ - 1);
+                keepFocusShown();
+                break;
+            case Button::Down:
+                customFocus_ = std::min(static_cast<int>(rows.size()) - 1, customFocus_ + 1);
+                keepFocusShown();
+                break;
             case Button::Left: adjustSetting(s, -1); break;
             case Button::Right: adjustSetting(s, 1); break;
             case Button::Confirm: toggleSetting(s); break;

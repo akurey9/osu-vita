@@ -18,6 +18,9 @@ struct Settings {
     std::string playerName = "Guest";  // the local profile's name (online login comes later)
     std::string language = "en";       // "language": the UI language (ui/I18n), e.g. "es", "pt-BR"
     int difficultyAlgorithm = 0;       // "difficultyAlgorithm": 0 osu!droid, 1 osu!standard
+    int metronomeSwitch = 1;           // "metronomeswitch": metronome 0 off, 1 with Nightcore, 2 always
+    int transferMode = 0;              // "transferMode": the import controls use 0 FTP (Wi-Fi), 1 USB
+    int usbDevice = 0;                 // "usbDevice": USB transfer shares 0 the memory card, 1 an SD2Vita, 2 a PSVSD
 
     // --- Gameplay
     bool showFirstApproachCircle = false;   // "showfirstapproachcircle"
@@ -29,6 +32,7 @@ struct Settings {
     int playfieldVerticalPosition = 50;     // 0..100
     bool displayPlayfieldBorder = false;    // "displayPlayfieldBorder"
     bool hideInGameUI = false;              // "hideInGameUI"
+    bool showLeaderboard = true;            // "showLeaderboard": the local scores during a play (R1)
     bool displayScoreStatistics = false;    // "displayScoreStatistics"
     bool useCustomColors = false;           // "useCustomColors"
     uint32_t comboColors[4] = {0xFF00CA00, 0xFF127CFF, 0xFFF21839, 0xFFFFC000};  // combo1..4 (ARGB, res/values/integer.xml)

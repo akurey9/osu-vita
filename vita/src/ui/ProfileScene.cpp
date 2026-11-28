@@ -3,6 +3,7 @@
 #include "ui/ProfileScene.h"
 
 #include <algorithm>
+#include <tuple>
 #include <cmath>
 #include <cstdio>
 
@@ -231,6 +232,17 @@ void ProfileScene::touchUp(Vector2 p) {
         back_ = true;
         return;
     }
+    if (modeButton().contains(p)) {
+        sounds_.push_back("menuclick");
+        usbMode_ = !usbMode_;
+        modeChanged_ = true;
+        return;
+    }
+    if (usbMode_ && usbButton().contains(p)) {
+        sounds_.push_back("menuclick");
+        usbRequest_ = true;
+        return;
+    }
     if (p.y >= kListTop && p.y < kListBottom) {
         for (size_t i = 0; i <= profiles_.size(); ++i) {
             if (!profileCard(i).contains(p)) continue;
@@ -336,6 +348,18 @@ std::vector<size_t> ProfileScene::takeThumbnailRequests() {
     return out;
 }
 
+bool ProfileScene::takeModeChange() {
+    const bool r = modeChanged_;
+    modeChanged_ = false;
+    return r;
+}
+
+bool ProfileScene::takeUsbRequest() {
+    const bool r = usbRequest_;
+    usbRequest_ = false;
+    return r;
+}
+
 bool ProfileScene::takeBackRequest() {
     const bool b = back_;
     back_ = false;
@@ -430,7 +454,18 @@ void ProfileScene::draw(gfx::SpriteBatch& b) const {
 
     // FTP status bar.
     fill(b, 0, kListBottom + 12, width_, height_ - kListBottom - 12, kBar);
-    middle.draw(b, middle.ellipsize(ftp1_, width_ - 60), 30, kListBottom + 28);
+    middle.draw(b, middle.ellipsize(tr(ftp1_), width_ - 400), 30, kListBottom + 28);
+    {
+        const Rect m = modeButton();
+        const Rect left{m.x, m.y, m.w / 2 - 2, m.h}, right{m.x + m.w / 2 + 2, m.y, m.w / 2 - 2, m.h};
+        for (const auto& [r, label, lit] : {std::tuple<Rect, const char*, bool>{left, "FTP", !usbMode_},
+                                            std::tuple<Rect, const char*, bool>{right, "USB", usbMode_}}) {
+            fillRoundedRect(b, r.x, r.y, r.w, r.h, 12, lit ? kButton : gfx::Rgba8{0x24, 0x24, 0x30, 255});
+            middle.draw(b, label, r.x + (r.w - middle.measure(label).width) / 2, r.y + (r.h - middle.lineHeight()) / 2,
+                        lit ? gfx::Rgba8{} : kSubtext);
+        }
+    }
+    if (usbMode_) drawButton(b, usbButton(), tr("Connect"), true);
     drawHint(b, ui_, small, tr(ftp2_), 30, kListBottom + 64, kSubtext);
 
     // Picture picker.

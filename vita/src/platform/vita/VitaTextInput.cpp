@@ -7,6 +7,7 @@
 #include <psp2/ime_dialog.h>
 #include <psp2/system_param.h>
 
+#include <cstdio>
 #include <cstring>
 #include <vector>
 
@@ -78,7 +79,14 @@ void initCommonDialogOnce() {
     sceCommonDialogSetConfigParam(&config);
 }
 
+std::string& lastError() {
+    static std::string e;
+    return e;
+}
+
 } // namespace
+
+const std::string& vitaTextInputError() { return lastError(); }
 
 std::optional<std::string> vitaAskText(const std::string& title, const std::string& initial, int maxLength,
                                        const std::function<void()>& drawFrame) {
@@ -101,7 +109,19 @@ std::optional<std::string> vitaAskText(const std::string& title, const std::stri
     param.maxTextLength = static_cast<SceUInt32>(maxLength);
     param.initialText = initialText.data();
     param.inputTextBuffer = buffer.data();
-    if (sceImeDialogInit(&param) < 0) return std::nullopt;
+    lastError().clear();
+    int r = sceImeDialogInit(&param);
+    if (r < 0) {
+        // A keyboard left behind (not terminated) keeps any new one from opening: end it and try again.
+        sceImeDialogTerm();
+        r = sceImeDialogInit(&param);
+    }
+    if (r < 0) {
+        char code[16];
+        std::snprintf(code, sizeof(code), "0x%08X", static_cast<unsigned>(r));
+        lastError() = code;
+        return std::nullopt;
+    }
 
     std::optional<std::string> result;
     for (int guard = 0; guard < 60 * 60 * 10; ++guard) {  // at most ten minutes

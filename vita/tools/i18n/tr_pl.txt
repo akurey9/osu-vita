@@ -261,3 +261,44 @@
 265|{l} + {r}, aby skanować
 266|Dowolny
 267|(brak)
+268|Przesyłanie przez USB
+269|Nie udało się uruchomić przesyłania przez USB.
+270|Podłącz Vitę do komputera kablem USB.
+271|Jej pamięć pojawi się jako dysk. Skopiuj pliki do tych folderów:
+272|Beatmapy (.osz)
+273|Skórki (.osk)
+274|Zdjęcia profilowe
+275|Gdy skończysz, wysuń dysk na komputerze, a potem rozłącz tutaj.
+276|Nowe pliki zostaną zaimportowane od razu po rozłączeniu.
+277|Rozłącz
+278|{circle} Rozłącz
+279|{circle} Wróć
+280|Sterownik USB jest częścią VitaShell, który nie jest zainstalowany (brak ux0:VitaShell/module/usbdevice.skprx).
+281|Tej pamięci nie ma w tej Vicie. Wybierz inne urządzenie USB w Ustawienia > Biblioteka.
+282|Nie udało się uruchomić sterownika USB. Włącz niebezpieczne homebrew w ustawieniach HENkaku.
+283|Nie udało się uruchomić pamięci USB.
+284|Najpierw poczekaj na koniec pobierania.
+285|Kopiuj beatmapy, skórki i zdjęcia profilowe z komputera przez USB.
+286|Urządzenie USB
+287|Pamięć, którą widzi komputer podczas przesyłania przez USB.
+288|Karta pamięci
+289|Metronom
+290|Kiedy odtwarzać metronom podczas utworu.
+291|Z Nightcore
+292|Zawsze
+293|Ranking w grze
+294|Pokazuje twoje wyniki na beatmapie podczas gry (R1).
+295|Zacznij wyciszony
+296|Włącz metronom
+297|Pełna głośność przy combo
+298|Wycisz dźwięki trafień
+299|Ziarno
+300|Ostrość kątów
+301|Losowo
+302|Zaimportuj własne mapy i skórki [USB]
+303|Kopiuj .osz / .osk przez USB   {l} + {r}, aby skanować
+304|Połącz
+305|USB: podłącz Vitę do komputera kablem
+306|Dotknij Połącz, skopiuj zdjęcia do folderu Profile Pictures, a potem rozłącz.   {l} + {r}, aby skanować
+307|Przyciemnienie tła
+308|Jak ciemne jest tło beatmapy podczas gry.

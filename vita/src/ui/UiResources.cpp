@@ -31,7 +31,8 @@ bool UiResources::load(const Reader& read, IRenderBackend& backend, const std::f
         }
     }
     for (const char* name : {"songselect-top", "back-arrow", "backspace", "logo", "play", "solo", "options", "multi", "exit",
-                             "back", "beatmap_downloader", "download", "search", "flashlight_cursor", "buttons/cross", "buttons/circle",
+                             "back", "beatmap_downloader", "download", "search", "flashlight_cursor", "music_prev", "music_play", "music_pause", "music_stop",
+                             "music_next", "music_np", "buttons/cross", "buttons/circle",
                              "buttons/square", "buttons/triangle", "buttons/start", "buttons/select", "buttons/up",
                              "buttons/down", "buttons/left", "buttons/right"}) {
         step(std::string("texture ") + name);

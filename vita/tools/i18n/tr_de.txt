@@ -261,3 +261,44 @@
 265|{l} + {r} zum Scannen
 266|Alle
 267|(keine)
+268|USB-Übertragung
+269|Die USB-Übertragung konnte nicht starten.
+270|Verbinde die Vita mit einem USB-Kabel mit deinem Computer.
+271|Ihr Speicher erscheint als Laufwerk. Kopiere deine Dateien in diese Ordner:
+272|Beatmaps (.osz)
+273|Skins (.osk)
+274|Profilbilder
+275|Wenn du fertig bist, wirf das Laufwerk am Computer aus und trenne hier die Verbindung.
+276|Die neuen Dateien werden beim Trennen sofort importiert.
+277|Trennen
+278|{circle} Trennen
+279|{circle} Zurück
+280|Der USB-Treiber gehört zu VitaShell, das nicht installiert ist (ux0:VitaShell/module/usbdevice.skprx fehlt).
+281|Dieser Speicher ist nicht in dieser Vita. Wähle unter Einstellungen > Bibliothek ein anderes USB-Gerät.
+282|Der USB-Treiber konnte nicht starten. Aktiviere unsichere Homebrew in den HENkaku-Einstellungen.
+283|Der USB-Speicher konnte nicht starten.
+284|Warte zuerst, bis der Download fertig ist.
+285|Kopiere Beatmaps, Skins und Profilbilder per USB von einem Computer.
+286|USB-Gerät
+287|Der Speicher, den dein Computer bei der USB-Übertragung sieht.
+288|Speicherkarte
+289|Metronom
+290|Wann das Metronom zum Song spielt.
+291|Mit Nightcore
+292|Immer
+293|Bestenliste im Spiel
+294|Zeigt deine Ergebnisse auf der Beatmap während des Spielens (R1).
+295|Stumm starten
+296|Metronom aktivieren
+297|Volle Lautstärke bei Combo
+298|Hitsounds stummschalten
+299|Seed
+300|Winkelschärfe
+301|Zufällig
+302|Eigene importieren – Maps und Skins [USB]
+303|.osz / .osk über USB kopieren   {l} + {r} zum Scannen
+304|Verbinden
+305|USB: Verbinde die Vita per Kabel mit einem Computer
+306|Tippe auf Verbinden, kopiere Bilder in den Ordner Profile Pictures und trenne dann.   {l} + {r} zum Scannen
+307|Hintergrund abdunkeln
+308|Wie dunkel der Beatmap-Hintergrund beim Spielen ist.

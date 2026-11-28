@@ -2,6 +2,7 @@
 // vitaGL backend for IRenderBackend (built when ODV_RENDERER_VITAGL is on).
 
 #include <map>
+#include <string>
 
 #include "odv/platform/IRenderer.h"
 
@@ -25,6 +26,12 @@ public:
     void setCommonDialogActive(bool active) { commonDialog_ = active; }
     // Free memory in vitaGL's pools (vglMemFree over all types), for the log.
     size_t freeMemory() const;
+    // The system memory left outside vitaGL before and after it started, for the log.
+    const std::string& memoryReport() const { return memoryReport_; }
+    // Video memory and contiguous RAM kept out of vitaGL's pools: the video decoders write their frames
+    // there (vitaGL otherwise takes nearly all of both, and no decoder could get a frame buffer).
+    static constexpr int kVideoCdramReserve = 40 * 1024 * 1024;
+    static constexpr int kVideoPhycontReserve = 16 * 1024 * 1024;
 
 private:
     bool commonDialog_ = false;
@@ -32,6 +39,7 @@ private:
     bool downscaled_ = false;
     std::map<gfx::TextureId, size_t> sizes_;
     size_t textureBytes_ = 0;
+    std::string memoryReport_;
 };
 
 } // namespace odv

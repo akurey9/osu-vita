@@ -261,3 +261,44 @@
 265|{l} + {r} untuk memindai
 266|Semua
 267|(tidak ada)
+268|Transfer USB
+269|Transfer USB tidak bisa dimulai.
+270|Hubungkan Vita ke komputer dengan kabel USB.
+271|Penyimpanannya muncul sebagai drive. Salin file ke folder ini:
+272|Beatmap (.osz)
+273|Skin (.osk)
+274|Foto profil
+275|Setelah selesai, keluarkan drive di komputer, lalu putuskan sambungan di sini.
+276|File baru langsung diimpor begitu sambungan diputus.
+277|Putuskan
+278|{circle} Putuskan
+279|{circle} Kembali
+280|Driver USB disertakan dengan VitaShell, yang belum terpasang (ux0:VitaShell/module/usbdevice.skprx tidak ada).
+281|Penyimpanan itu tidak ada di Vita ini. Pilih perangkat USB lain di Pengaturan > Pustaka.
+282|Driver USB tidak bisa dimulai. Aktifkan homebrew tidak aman di pengaturan HENkaku.
+283|Penyimpanan USB tidak bisa dimulai.
+284|Tunggu unduhan selesai dulu.
+285|Salin beatmap, skin, dan foto profil dari komputer lewat USB.
+286|Perangkat USB
+287|Penyimpanan yang dilihat komputer saat transfer USB.
+288|Kartu memori
+289|Metronom
+290|Kapan metronom diputar di atas lagu.
+291|Dengan Nightcore
+292|Selalu
+293|Papan peringkat dalam game
+294|Menampilkan skormu di beatmap selama bermain (R1).
+295|Mulai tanpa suara
+296|Aktifkan metronom
+297|Volume penuh pada kombo
+298|Bisukan suara pukulan
+299|Seed
+300|Ketajaman sudut
+301|Acak
+302|Impor milikmu sendiri: peta dan skin [USB]
+303|Salin .osz / .osk lewat USB   {l} + {r} untuk memindai
+304|Hubungkan
+305|USB: hubungkan Vita ke komputer dengan kabel
+306|Ketuk Hubungkan, salin gambar ke folder Profile Pictures, lalu putuskan.   {l} + {r} untuk memindai
+307|Redupkan latar
+308|Seberapa gelap latar beatmap saat bermain.

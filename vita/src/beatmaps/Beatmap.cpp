@@ -7,14 +7,11 @@
 #include "beatmaps/BeatmapProcessor.h"
 #include "math/KotlinCompat.h"
 #include "mods/ModEffects.h"
+#include "mods/ModRandom.h"
 
 namespace odv {
 
 std::unique_ptr<Beatmap> Beatmap::convert(GameMode targetMode, const ModSet& mods) const {
-    if (const Mod* m = mods.firstUnsupported()) {
-        throw std::invalid_argument(std::string("Mod not ported yet: ") + m->acronym());
-    }
-
     auto out = std::make_unique<Beatmap>(targetMode);
     out->formatVersion = formatVersion;
     out->general = general;
@@ -92,7 +89,10 @@ std::unique_ptr<Beatmap> Beatmap::convert(GameMode targetMode, const ModSet& mod
     processor.postProcess();
 
     // 6. IModApplicableToBeatmap (RV6, HD, TC, FR, WU, WD).
-    for (const auto& m : mods.all()) mod_effects::applyToBeatmap(m, *out);
+    for (const auto& m : mods.all()) {
+        if (m.id == ModId::Random) applyRandom(m, *out, newRandomSeed());  // a seed is set before a play
+        else mod_effects::applyToBeatmap(m, *out);
+    }
 
     return out;
 }

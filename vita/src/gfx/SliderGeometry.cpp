@@ -287,4 +287,136 @@ LinePath toRenderPath(const SliderPath& sliderPath, int mapActualWidth, int mapA
     return render;
 }
 
+// ---------------------------------------------------------------------------
+// Reusable body meshes (snaking without rebuilding the whole slider)
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// The cut path's points, kept between calls (the renderer runs on one thread) so snaking allocates nothing.
+std::vector<Vec2f>& scratchPoints() {
+    static std::vector<Vec2f> points;
+    return points;
+}
+
+// buildLineTriangles, also recording where each point's block starts (see SliderBodyMesh).
+void buildLineTrianglesWithBlocks(const LinePath& path, float width, TriangleList& out, std::vector<size_t>& blocks) {
+    out.vertices.clear();
+    const size_t n = path.size();
+    blocks.assign(n, 0);
+    TriangleWriter w(out, width);
+    if (n < 2) {
+        buildLineTriangles(path, width, out);
+        return;
+    }
+    float theta = thetaOf(path[0], path[1]);
+    w.cap(path[0], theta + kPiHalf, kPi);
+    w.quads(path[0], path[1]);
+    float preTheta = theta;
+    for (size_t i = 2; i < n; ++i) {
+        const float nextTheta = thetaOf(path[i - 1], path[i]);
+        blocks[i - 1] = out.vertices.size();
+        w.cap(path[i - 1], preTheta - kPiHalf, nextTheta - preTheta);  // join
+        w.quads(path[i - 1], path[i]);
+        preTheta = nextTheta;
+    }
+    blocks[n - 1] = out.vertices.size();
+    w.cap(path[n - 1], preTheta - kPiHalf, kPi);
+}
+
+// One layer of a partial body: the cut path is `pts` (its first and last points may be cut points; the
+// rest are source points s, s+1, ...). Blocks whose join has source neighbours on both sides are copied
+// from the full mesh; the rest is built here.
+void rangeLayer(const std::vector<Vec2f>& pts, size_t firstSource, size_t lastSource, size_t s, float width, const TriangleList& full,
+                const std::vector<size_t>& blocks, TriangleList& out) {
+    out.vertices.clear();
+    TriangleWriter w(out, width);
+    const size_t n = pts.size();
+    const float theta0 = thetaOf(pts[0], pts[1]);
+    w.cap(pts[0], theta0 + kPiHalf, kPi);
+    w.quads(pts[0], pts[1]);
+    if (n == 2) {
+        w.cap(pts[1], theta0 - kPiHalf, kPi);
+        return;
+    }
+    // Reusable joins: pts[j] with pts[j-1] and pts[j+1] all source points.
+    const size_t reuseFrom = firstSource + 1, reuseTo = lastSource >= 1 ? lastSource - 1 : 0;
+    float preTheta = theta0;
+    size_t j = 1;
+    while (j + 1 < n) {
+        if (j >= reuseFrom && j <= reuseTo && reuseFrom <= reuseTo) {
+            // Source blocks k = s + j - firstSource .. up to the last reusable one, in one copy.
+            const size_t kFrom = s + (j - firstSource);
+            const size_t kTo = s + (reuseTo - firstSource) + 1;  // exclusive: the block after the last copied
+            out.vertices.insert(out.vertices.end(), full.vertices.begin() + static_cast<std::ptrdiff_t>(blocks[kFrom]),
+                                full.vertices.begin() + static_cast<std::ptrdiff_t>(blocks[kTo]));
+            j = reuseTo + 1;
+            preTheta = thetaOf(pts[j - 1], pts[j]);
+            continue;
+        }
+        const float nextTheta = thetaOf(pts[j], pts[j + 1]);
+        w.cap(pts[j], preTheta - kPiHalf, nextTheta - preTheta);
+        w.quads(pts[j], pts[j + 1]);
+        preTheta = nextTheta;
+        ++j;
+    }
+    w.cap(pts[n - 1], preTheta - kPiHalf, kPi);
+}
+
+} // namespace
+
+void buildSliderBodyMesh(const LinePath& source, const SliderBodyStyle& style, SliderBodyMesh& out) {
+    out = SliderBodyMesh{};
+    out.style = style;
+    const float background = std::max(0.f, style.bodyWidth);
+    const float playable = background - std::clamp(style.borderWidth, 0.f, background);
+    const float hint = std::clamp(style.hintWidth, 0.f, playable);
+    if (style.hintVisible) buildLineTrianglesWithBlocks(source, hint, out.full.hint, out.hintBlocks);
+    buildLineTrianglesWithBlocks(source, playable, out.full.body, out.bodyBlocks);
+    buildLineTrianglesWithBlocks(source, background, out.full.border, out.borderBlocks);
+    out.valid = true;
+}
+
+const SliderBodyLayers& sliderBodyRange(const LinePath& source, const SliderBodyMesh& mesh, float startLength, float endLength,
+                                        SliderBodyLayers& scratch) {
+    constexpr float kEpsilon = 0.001f;
+    const float maxLength = source.maxLength();
+    const float start = std::clamp(startLength, 0.f, maxLength);
+    const float end = std::clamp(endLength, start, maxLength);
+    if (source.size() < 2 || (start <= kEpsilon && std::fabs(end - maxLength) <= kEpsilon)) return mesh.full;
+
+    // The cut path as buildSliderBody makes it: the point at `start`, the source points strictly after it
+    // up to `end`, and the point at `end`. A cut point within 0.01 of its neighbouring source point is
+    // dropped (the source point stands in for it).
+    const size_t s = static_cast<size_t>(source.binarySearch(start) + 1);
+    const size_t e = static_cast<size_t>(source.binarySearch(end));
+    std::vector<Vec2f>& pts = scratchPoints();
+    pts.clear();
+    const Vec2f a = source.atLength(start), z = source.atLength(end);
+    size_t firstSource;
+    if (s <= e && distance(a, source[s]) <= 0.01f) {
+        firstSource = 0;
+    } else {
+        pts.push_back(a);
+        firstSource = 1;
+    }
+    for (size_t i = s; i <= e; ++i) pts.push_back(source[i]);
+    const size_t lastSource = pts.empty() ? 0 : pts.size() - 1;
+    const bool anySource = s <= e;
+    if (!anySource || distance(z, pts.back()) > 0.01f) pts.push_back(z);
+    if (pts.size() < 2 || !anySource) {
+        scratch = buildSliderBody(source, mesh.style, startLength, endLength);
+        return scratch;
+    }
+
+    const float background = std::max(0.f, mesh.style.bodyWidth);
+    const float playable = background - std::clamp(mesh.style.borderWidth, 0.f, background);
+    const float hint = std::clamp(mesh.style.hintWidth, 0.f, playable);
+    if (mesh.style.hintVisible) rangeLayer(pts, firstSource, lastSource, s, hint, mesh.full.hint, mesh.hintBlocks, scratch.hint);
+    else scratch.hint.vertices.clear();
+    rangeLayer(pts, firstSource, lastSource, s, playable, mesh.full.body, mesh.bodyBlocks, scratch.body);
+    rangeLayer(pts, firstSource, lastSource, s, background, mesh.full.border, mesh.borderBlocks, scratch.border);
+    return scratch;
+}
+
 } // namespace odv::gfx

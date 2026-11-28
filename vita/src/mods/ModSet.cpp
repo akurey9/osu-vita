@@ -215,10 +215,4 @@ float ModSet::rate(double time) const {
 
 float ModSet::rateForDifficulty() const { return rate(std::numeric_limits<double>::infinity()); }
 
-const Mod* ModSet::firstUnsupported() const {
-    for (const auto& m : mods_)
-        if (m.id == ModId::Random) return &m;
-    return nullptr;
-}
-
 } // namespace odv

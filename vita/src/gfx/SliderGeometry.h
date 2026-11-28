@@ -77,6 +77,24 @@ struct SliderBodyLayers {
 // than 0.01 apart. `source` must be measured.
 SliderBodyLayers buildSliderBody(const LinePath& source, const SliderBodyStyle& style, float startLength, float endLength);
 
+// A slider body triangulated once for its whole length, with where each point's triangles start, so a
+// snaking body (sliderBodyRange) reuses the inner triangles and builds only its two moving ends instead
+// of the whole slider every frame.
+struct SliderBodyMesh {
+    bool valid = false;
+    SliderBodyStyle style;
+    SliderBodyLayers full;
+    // Per layer: blocks[k] (k = 1 .. n-2) is the first vertex of point k's join and the quads after it;
+    // blocks[n-1] is the first vertex of the end cap.
+    std::vector<size_t> hintBlocks, bodyBlocks, borderBlocks;
+};
+void buildSliderBodyMesh(const LinePath& source, const SliderBodyStyle& style, SliderBodyMesh& out);
+
+// The body between two arc lengths, like buildSliderBody, from a mesh of the same path. Returns the
+// mesh's own layers for the whole range, else `scratch` (filled reusing its storage).
+const SliderBodyLayers& sliderBodyRange(const LinePath& source, const SliderBodyMesh& mesh, float startLength, float endLength,
+                                        SliderBodyLayers& scratch);
+
 // GameHelper.convertSliderPath(Slider) + convertSliderPath(SliderPath): the
 // slider's calculated path scaled to screen space (mapActualWidth/Height =
 // Constants.MAP_ACTUAL_WIDTH/HEIGHT), thinned, and measured.

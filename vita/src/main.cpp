@@ -7,14 +7,16 @@
 // downloader.
 //
 // Building without ODV_RENDERER_VITAGL gives a bare stub (black screen, Cross beeps), which is
-// handy for checking the toolchain. START+SELECT quits from anywhere.
+// handy for checking the toolchain. START+L1 quits from anywhere.
 
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
+#include <psp2/io/dirent.h>
 #include <psp2/io/stat.h>
 #include <psp2/power.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -43,6 +45,7 @@
 #include "game/GameplayAudio.h"
 #include "game/GameplayClocks.h"
 #include "game/GameplayRenderer.h"
+#include "game/HudLeaderboard.h"
 #include "game/GameplaySession.h"
 #include "game/TouchRouter.h"
 #include "game/OffsetCalibration.h"
@@ -80,6 +83,8 @@
 #ifdef ODV_RENDERER_VITAGL
 #include "platform/vita/VitaGLRenderer.h"
 #include "platform/vita/VitaTextInput.h"
+#include "platform/vita/VitaUsbTransfer.h"
+#include "ui/UsbScene.h"
 #else
 #include <psp2/display.h>
 #endif
@@ -260,12 +265,19 @@ std::shared_ptr<const odv::audio::DecodedSound> makeBeep(int rate) {
 }
 #endif
 
+// START + L1 quits from anywhere.
 bool quitRequested(const odv::InputFrame& f) {
-    const uint32_t both = static_cast<uint32_t>(odv::Button::Start) | static_cast<uint32_t>(odv::Button::Select);
+    const uint32_t both = static_cast<uint32_t>(odv::Button::Start) | static_cast<uint32_t>(odv::Button::L);
     return (f.buttonsHeld & both) == both;
 }
 
 bool pressed(const odv::InputFrame& f, odv::Button b) { return (f.buttonsPressed & static_cast<uint32_t>(b)) != 0; }
+
+// START or L1 pressed on its own (not the start of the START + L1 quit).
+bool pressedAlone(const odv::InputFrame& f, odv::Button b) {
+    const odv::Button other = b == odv::Button::Start ? odv::Button::L : odv::Button::Start;
+    return pressed(f, b) && !(f.buttonsHeld & static_cast<uint32_t>(other));
+}
 
 #ifdef ODV_RENDERER_VITAGL
 
@@ -274,11 +286,97 @@ constexpr const char* kLogPath = "ux0:data/osudroid/log.txt";
 constexpr const char* kSettingsPath = "ux0:data/osudroid/settings.cfg";
 
 // Startup log: each step with the process time, so a hang or crash on hardware shows where it stopped.
-void logLine(const std::string& text) {
-    if (std::FILE* f = std::fopen(kLogPath, "a")) {
-        std::fprintf(f, "[%8.3f s] %s\n", static_cast<double>(sceKernelGetProcessTimeWide()) / 1e6, text.c_str());
-        std::fclose(f);
+// The log file is written by a background thread: the main thread only queues lines. Appending used to
+// open, write and close the file on the memory card inside the frame, which could stall a frame for tens
+// of milliseconds (the gameplay FPS line every 10 s was a regular hitch).
+class LogWriter {
+public:
+    static LogWriter& instance() {
+        static LogWriter writer;
+        return writer;
     }
+
+    void push(std::string line) {
+        if (thread_ < 0) {  // no thread: write here
+            if (!paused_.load()) write({std::move(line)});
+            return;
+        }
+        {
+            std::lock_guard<odv::Mutex> lock(m_);
+            lines_.push_back(std::move(line));
+        }
+        sceKernelSignalSema(sema_, 1);
+    }
+
+    // While paused (USB transfer: the computer owns the storage) lines are kept, and written on resume.
+    void setPaused(bool paused) {
+        paused_.store(paused);
+        if (!paused && thread_ >= 0) sceKernelSignalSema(sema_, 1);
+    }
+
+    // Waits (up to a second) until everything queued is on the card: before a fatal screen or exit.
+    void flush() {
+        for (int i = 0; i < 200; ++i) {
+            {
+                std::lock_guard<odv::Mutex> lock(m_);
+                if (lines_.empty() && !writing_) return;
+            }
+            sceKernelDelayThread(5000);
+        }
+    }
+
+private:
+    SceUID sema_ = -1, thread_ = -1;
+    odv::Mutex m_;
+    std::vector<std::string> lines_;
+    bool writing_ = false;
+    std::atomic<bool> paused_{false};
+
+    LogWriter() {
+        sema_ = sceKernelCreateSema("odv_log_sema", 0, 0, 1 << 20, nullptr);
+        // Core 1 at the lowest priority of the game's threads: it only ever waits for the card.
+        thread_ = sceKernelCreateThread("odv_log", reinterpret_cast<SceKernelThreadEntry>(&LogWriter::entry), 0x10000100 + 40, 0x4000, 0,
+                                        0x20000 /* SCE_KERNEL_CPU_MASK_USER_1 */, nullptr);
+        if (thread_ >= 0) {
+            LogWriter* self = this;
+            if (sceKernelStartThread(thread_, sizeof(self), &self) < 0) {
+                sceKernelDeleteThread(thread_);
+                thread_ = -1;
+            }
+        }
+    }
+
+    static int entry(unsigned int, void* argp) {
+        LogWriter* self = *static_cast<LogWriter**>(argp);
+        for (;;) {
+            sceKernelWaitSema(self->sema_, 1, nullptr);
+            if (self->paused_.load()) continue;
+            std::vector<std::string> batch;
+            {
+                std::lock_guard<odv::Mutex> lock(self->m_);
+                batch.swap(self->lines_);
+                self->writing_ = !batch.empty();
+            }
+            if (batch.empty()) continue;
+            write(batch);
+            std::lock_guard<odv::Mutex> lock(self->m_);
+            self->writing_ = false;
+        }
+        return 0;
+    }
+
+    static void write(const std::vector<std::string>& batch) {
+        if (std::FILE* f = std::fopen(kLogPath, "a")) {
+            for (const std::string& l : batch) std::fputs(l.c_str(), f);
+            std::fclose(f);
+        }
+    }
+};
+
+void logLine(const std::string& text) {
+    char stamp[32];
+    std::snprintf(stamp, sizeof(stamp), "[%8.3f s] ", static_cast<double>(sceKernelGetProcessTimeWide()) / 1e6);
+    LogWriter::instance().push(stamp + text + "\n");
 }
 
 bool fileExists(const char* path) {
@@ -327,6 +425,7 @@ int savedOffsetMs(odv::IFileSystem& fs) {
 // One play of a beatmap: session, renderer, sounds, music and the gameplay clock stack.
 struct Play {
     std::unique_ptr<odv::Beatmap> beatmap;
+    odv::game::HudLeaderboard leaderboard;  // the beatmap's local scores during the play
     size_t libraryIndex = 0;
     std::unique_ptr<odv::game::GameplaySoundBank> sounds;
     std::shared_ptr<const std::vector<uint8_t>> audio;
@@ -481,6 +580,7 @@ void restartPlay(Play& play, odv::audio::Mixer& mixer, const odv::skin::Skin& sk
     const odv::ModSet mods = play.mods;
 
     play.teardown();
+    play.leaderboard.restart();
     play.session = std::make_unique<odv::game::GameplaySession>(*play.beatmap, mods, cfg);
     play.session->statistics().playerName = settings.playerName;
     // Watching a replay (GameScene with a replay path): the session plays its cursor data back.
@@ -497,19 +597,65 @@ void restartPlay(Play& play, odv::audio::Mixer& mixer, const odv::skin::Skin& sk
     play.sounds->beatmapSoundsEnabled = settings.beatmapSounds;
     play.gameplayAudio = std::make_unique<odv::game::GameplayAudio>(*play.session, skin, *play.sounds, mixer);
     play.gameplayAudio->comboBurst = settings.comboBurst;
+    play.gameplayAudio->setMetronomeSwitch(settings.metronomeSwitch);
 
     // The background video (Config "enableVideo"): MP4 through SceAvPlayer at normal speed only (it cannot
     // change rate); AVI/MKV/WMV through ffmpeg at any speed (it follows the gameplay clock).
     const odv::BeatmapEvents& events = play.beatmap->events;
     const bool normalSpeed = std::fabs(play.session->speedMultiplier() - 1.f) < 1e-3f && !mods.has(odv::ModId::WindUp) &&
                              !mods.has(odv::ModId::WindDown);
+    if (events.videoFilename && !settings.enableVideo) {
+        logLine("video: off in Settings (" + *events.videoFilename + ")");
+    } else if (events.videoFilename && play.setDirectory.empty()) {
+        logLine("video: no beatmap folder for " + *events.videoFilename);
+    }
     if (settings.enableVideo && events.videoFilename && !play.setDirectory.empty()) {
-        const std::string path = play.setDirectory + "/" + *events.videoFilename;
-        if (odv::VitaVideoPlayer::supported(path) && (normalSpeed || odv::VitaVideoPlayer::followsSpeed(path))) {
+        std::string path = play.setDirectory + "/" + *events.videoFilename;
+        {
+            // The file the map names may differ in case, or be missing (sets downloaded without their video).
+            SceIoStat st;
+            if (sceIoGetstat(path.c_str(), &st) < 0) {
+                auto lower = [](std::string t) {
+                    for (char& c : t) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+                    return t;
+                };
+                const std::string wanted = lower(*events.videoFilename);
+                std::string sameName, onlyVideo;
+                int videos = 0;
+                if (const SceUID dir = sceIoDopen(play.setDirectory.c_str()); dir >= 0) {
+                    SceIoDirent e;
+                    while (sceIoDread(dir, &e) > 0) {
+                        if (SCE_S_ISDIR(e.d_stat.st_mode)) continue;
+                        const std::string name = e.d_name;
+                        if (lower(name) == wanted) sameName = name;
+                        if (odv::VitaVideoPlayer::supported(name)) {
+                            ++videos;
+                            onlyVideo = name;
+                        }
+                    }
+                    sceIoDclose(dir);
+                }
+                const std::string found = !sameName.empty() ? sameName : videos == 1 ? onlyVideo : std::string();
+                if (!found.empty()) {
+                    odv::videoLog("video: " + *events.videoFilename + " is not there; using " + found);
+                    path = play.setDirectory + "/" + found;
+                } else {
+                    odv::videoLog("video: " + *events.videoFilename + " is not in the beatmap folder (downloaded without video?)");
+                }
+            }
+        }
+        odv::videoLog("video: opening " + path + " (starts at " + std::to_string(events.videoStartTime) + " ms)");
+        if (!odv::VitaVideoPlayer::supported(path)) {
+            logLine("video: " + path + ": this format cannot play on the Vita (FLV and others have no decoder)");
+        } else if (!normalSpeed && !odv::VitaVideoPlayer::followsSpeed(path)) {
+            logLine("video: " + path + ": MP4 videos only play at normal speed");
+        } else {
             auto video = std::make_unique<odv::VitaVideoPlayer>();
             if (video->open(path)) {
                 play.video = std::move(video);
                 play.videoStartMs = events.videoStartTime;
+            } else {
+                odv::videoLog("video: could not open it; the background image shows");
             }
         }
     }
@@ -632,6 +778,20 @@ public:
         }
         sceKernelSignalSema(sema_, 1);
     }
+    bool idle() {
+        std::lock_guard<odv::Mutex> lock(m_);
+        return jobs_.empty() && !working_;
+    }
+    // Waits for the job in progress, if any (not the queued ones), for at most `maxMs`.
+    void waitCurrent(int maxMs) {
+        for (int waited = 0; waited < maxMs; waited += 2) {
+            {
+                std::lock_guard<odv::Mutex> lock(m_);
+                if (!working_) return;
+            }
+            sceKernelDelayThread(2000);
+        }
+    }
     void waitIdle() {
         for (;;) {
             {
@@ -683,6 +843,8 @@ struct ShoulderInput {
         const bool L = (f.buttonsHeld & static_cast<uint32_t>(odv::Button::L)) != 0;
         const bool R = (f.buttonsHeld & static_cast<uint32_t>(odv::Button::R)) != 0;
         Event e = Event::None;
+        // START held: L1 belongs to the START + L1 quit.
+        if (f.buttonsHeld & static_cast<uint32_t>(odv::Button::Start)) bothUsed = true;
         if (L && R) {
             if (!bothUsed) e = Event::Both;
             bothUsed = true;
@@ -919,12 +1081,22 @@ int main(int, char**) {
     odv::setNanoTimeSource(vitaNanoTime);
     scePowerSetArmClockFrequency(444);
     scePowerSetGpuClockFrequency(222);
+    scePowerSetBusClockFrequency(222);
+    scePowerSetGpuXbarClockFrequency(166);
+    // The main thread (input, gameplay, rendering) keeps the first core to itself: the audio thread
+    // (third core), the video decoder, loaders, workers and the network (second and third cores) never
+    // preempt a frame.
+    sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), 0x10000 /* SCE_KERNEL_CPU_MASK_USER_0 */);
 
     odv::VitaFileSystem fs;
     fs.ensureLayout();
 #ifdef ODV_RENDERER_VITAGL
     if (std::FILE* f = std::fopen(kLogPath, "w")) std::fclose(f);  // a fresh log each run
     logLine("osu!vita starting (data folder ready)");
+    odv::setVideoLogger([](const std::string& text) {
+        logLine(text);
+        LogWriter::instance().flush();  // on the card at once: if the video brings the game down, the log says where
+    });
 #endif
 
     odv::VitaInput input;
@@ -952,6 +1124,7 @@ int main(int, char**) {
 #ifdef ODV_RENDERER_VITAGL
     auto fatal = [&](const std::string& title, const std::vector<std::string>& lines) {
         for (const std::string& l : lines) logLine(title + ": " + l);
+        LogWriter::instance().flush();
         odv::VitaFallbackScreen::showAndWait(input, title, lines);
         output.stop();
         sceKernelExitProcess(0);
@@ -973,6 +1146,7 @@ int main(int, char**) {
         return 0;
     }
     logLine(renderer.downscaled() ? "vitaGL ready (framebuffer clamped to the display maximum)" : "vitaGL ready");
+    logLine(renderer.memoryReport());
     // A blank first frame before loading anything: vitaGL's splash stays until the first scene starts,
     // so this separates "the GPU never draws" from "loading hangs" in the log.
     for (int i = 0; i < 2; ++i) {
@@ -1087,7 +1261,7 @@ int main(int, char**) {
     // Menu-only sounds the Vita does not use yet are left out to save memory.
     auto wantedSound = [](const std::string& name) {
         return name != "welcome" && name != "welcome_piano" && name != "seeya" && name != "applause" &&
-               name != "heartbeat" && name.rfind("nightcore-", 0) != 0;
+               name != "heartbeat";
     };
     std::function<void(const std::string&)> loadSkin;
     loadSkin = [&](const std::string& name) {
@@ -1129,7 +1303,39 @@ int main(int, char**) {
                 return true;
             }
         };
-        const odv::skin::SkinResources res = odv::skin::resolveSkinResources(files, gfxNames, sfxNames, opt);
+        odv::skin::SkinResources res = odv::skin::resolveSkinResources(files, gfxNames, sfxNames, opt);
+        // Transparent placeholders for the modern spinner's images: where the skin has no classic spinner of
+        // its own either, the Modern setting still shows a spinner, with the default skin's images.
+        {
+            static const char* const kModern[] = {"spinner-top", "spinner-bottom", "spinner-middle", "spinner-middle2",
+                                                  "spinner-glow"};
+            auto blankSkinFile = [&](const std::string& texName) {
+                const odv::skin::AssetEntry* e = res.texture(texName);
+                if (!e) return false;
+                if (e->source == odv::skin::AssetSource::Transparent) return true;
+                if (e->source != odv::skin::AssetSource::SkinFile) return false;
+                const auto bytes = odv::readWholeFile(fs, e->path.c_str());
+                if (!bytes) return false;
+                try {
+                    return odv::gfx::isBlankImage(odv::gfx::decodeImage(*bytes));
+                } catch (...) {
+                    return false;
+                }
+            };
+            auto ownClassic = [&](const char* texName) {
+                const odv::skin::AssetEntry* e = res.texture(texName);
+                return e && e->source == odv::skin::AssetSource::SkinFile && !blankSkinFile(texName);
+            };
+            if (blankSkinFile("spinner-top") && blankSkinFile("spinner-bottom") && !ownClassic("spinner-circle") &&
+                !ownClassic("spinner-background")) {
+                for (const char* texName : kModern) {
+                    if (texName == std::string("spinner-top") || texName == std::string("spinner-bottom") || blankSkinFile(texName))
+                        res.textures[texName] = odv::skin::AssetEntry{odv::skin::AssetSource::Default,
+                                                                      std::string("gfx/") + texName + ".png"};
+                }
+                logLine("skin \"" + name + "\": blank modern spinner images, the default skin's are used");
+            }
+        }
         showLoading("Loading skin textures (" + std::to_string(res.textures.size()) + ")...", 0.1f);
         // Memory: textures at the screen's scale (0.75 of the virtual 1280 width, nothing visible is lost),
         // packed in batches of at most 24 MiB of decoded pixels.
@@ -1255,7 +1461,7 @@ int main(int, char**) {
     logLine("library: " + std::to_string(library.beatmaps().size()) + " beatmaps; entering song select");
 
     // --- Scenes.
-    enum class Screen { MainMenu, SongSelect, ModMenu, Gameplay, Results, Calibration, Settings, BeatmapListing, Profiles } screen =
+    enum class Screen { MainMenu, SongSelect, ModMenu, Gameplay, Results, Calibration, Settings, BeatmapListing, Profiles, Usb } screen =
         Screen::MainMenu;
     MenuMusicLoader musicLoader(fs, mixer.music());
     odv::ui::MainMenuScene mainMenu(textures, ui, "");  // no version box on the title screen
@@ -1524,14 +1730,98 @@ int main(int, char**) {
         return true;
     };
     // MainScene's music: a random beatmap's song from the start, with its timing points for the logo.
+    // The main menu's playlist (LibraryManager.shuffleLibrary): one beatmap per set, shuffled once; the
+    // music player's previous / next walk it, and a song that ends goes on to the next.
+    std::vector<size_t> menuPlaylist;
+    size_t menuPlaylistPos = 0;
+    size_t menuPlaylistLibrarySize = static_cast<size_t>(-1);
+    bool menuMusicStopped = false;  // the player's Stop: no song starts by itself until Play / previous / next
+    bool menuSongWasPlaying = false;  // last frame's status, to tell a song's end from a skip or a stop
+    auto refreshMenuPlaylist = [&]() {
+        const auto& all = library.beatmaps();
+        if (all.size() == menuPlaylistLibrarySize) return;
+        menuPlaylistLibrarySize = all.size();
+        menuPlaylist.clear();
+        std::set<std::string> sets;
+        for (size_t i = 0; i < all.size(); ++i)
+            if (sets.insert(all[i].setDirectory).second) menuPlaylist.push_back(i);
+        for (size_t i = menuPlaylist.size(); i > 1; --i) std::swap(menuPlaylist[i - 1], menuPlaylist[static_cast<size_t>(std::rand()) % i]);
+        menuPlaylistPos = 0;
+        // Keep the song that is playing where it is in the new order.
+        for (size_t i = 0; i < menuPlaylist.size(); ++i)
+            if (all[menuPlaylist[i]].md5 == menuSongMd5) menuPlaylistPos = i;
+    };
+    // The set of `md5` becomes the playlist's current entry (a song carried back from song select).
+    auto syncMenuPlaylist = [&](const std::string& md5) {
+        refreshMenuPlaylist();
+        const auto& all = library.beatmaps();
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (all[i].md5 != md5) continue;
+            for (size_t j = 0; j < menuPlaylist.size(); ++j)
+                if (all[menuPlaylist[j]].setDirectory == all[i].setDirectory) menuPlaylistPos = j;
+            return;
+        }
+    };
+    // beatmapInfo.getArtistText() + " - " + getTitleText(), looked up once per song.
+    std::string nowPlayingMd5, nowPlayingCache;
+    auto nowPlayingText = [&](const std::string& md5) -> const std::string& {
+        if (md5 == nowPlayingMd5) return nowPlayingCache;
+        nowPlayingMd5 = md5;
+        nowPlayingCache.clear();
+        for (const odv::data::BeatmapInfo& b : library.beatmaps()) {
+            if (b.md5 != md5) continue;
+            nowPlayingCache = b.artistText() + " - " + b.titleText();
+            break;
+        }
+        return nowPlayingCache;
+    };
+    // Plays the playlist's current song from the start (MainScene.loadBeatmapInfo + loadTimingPoints(true)).
     auto playMenuSong = [&]() {
         menuMusicStarted = true;
-        const auto& all = library.beatmaps();
-        if (all.empty()) return;
-        const odv::data::BeatmapInfo& info = all[static_cast<size_t>(std::rand()) % all.size()];
+        menuMusicStopped = false;
+        refreshMenuPlaylist();
+        if (menuPlaylist.empty()) return;
+        menuPlaylistPos %= menuPlaylist.size();
+        const odv::data::BeatmapInfo& info = library.beatmaps()[menuPlaylist[menuPlaylistPos]];
         playingAudioPath = library.setPath(info.setDirectory) + "/" + info.audioFilename;
         menuSongMd5 = info.md5;
         musicLoader.request({playingAudioPath, 0, library.beatmapPath(info), info.md5});
+    };
+    // MainScene.musicControl.
+    auto musicControl = [&](odv::ui::MainMenuScene::MusicAction action) {
+        using MA = odv::ui::MainMenuScene::MusicAction;
+        const odv::audio::PlaybackStatus status = mixer.music().getStatus();
+        const bool active = status == odv::audio::PlaybackStatus::Playing || status == odv::audio::PlaybackStatus::Paused;
+        switch (action) {
+            case MA::Prev:
+            case MA::Next:
+                refreshMenuPlaylist();
+                if (menuPlaylist.empty()) break;
+                musicLoader.cancelAndWait();
+                if (active) mixer.music().stop();
+                menuSongWasPlaying = false;  // stopped for the skip, not ended
+                menuPlaylistPos = action == MA::Next ? (menuPlaylistPos + 1) % menuPlaylist.size()
+                                                     : (menuPlaylistPos + menuPlaylist.size() - 1) % menuPlaylist.size();
+                playMenuSong();
+                break;
+            case MA::Play:
+                if (status == odv::audio::PlaybackStatus::Paused) {
+                    mixer.music().resume();
+                    menuMusicStopped = false;
+                } else if (status == odv::audio::PlaybackStatus::Stopped && !musicLoader.busy()) {
+                    playMenuSong();  // a stopped song starts again from the beginning
+                }
+                break;
+            case MA::Pause:
+                if (status == odv::audio::PlaybackStatus::Playing) mixer.music().pause();
+                break;
+            case MA::Stop:
+                musicLoader.cancelAndWait();
+                if (active) mixer.music().stop();
+                menuMusicStopped = true;
+                menuSongWasPlaying = false;
+                break;
+        }
     };
     auto freeBeatmapSkin = [&]() {
         if (!play.beatmapSkin) return;
@@ -1540,11 +1830,19 @@ int main(int, char**) {
         play.beatmapSkin.reset();
     };
     // A play of library beatmap `index`: with the mod menu's mods, or watching `replay` (with its mods).
+    Screen profilesReturn = Screen::MainMenu;  // where the profile screen goes back to
+    int64_t watchedScoreId = -1;  // the saved score whose replay is about to play (left off the leaderboard)
     auto startGame = [&](size_t index, std::shared_ptr<odv::Replay> replay = nullptr,
                          std::optional<odv::ModSet> replayMods = std::nullopt) {
         musicLoader.cancelAndWait();  // gameplay takes the music stream
         const odv::data::BeatmapInfo& info = library.beatmaps()[index];
         showMessage("Loading " + info.fullBeatmapName() + "...");
+        // Background jobs stop for the play: queued ones wait for it to end, and one already running (a
+        // star rating, a pp calculation, a background decode) finishes now, during loading, instead of
+        // competing with the first seconds of the map (for the CPU and the C heap's lock).
+        gameplayActive.store(true);
+        worker.waitCurrent(3000);
+        imageWorker.waitCurrent(1000);
         // The background must be there when the play starts: take a finished decode, else load it now.
         takeDecodedBackground();
         {
@@ -1615,6 +1913,18 @@ int main(int, char**) {
         play.audio.reset();
         if (auto bytes = odv::readWholeFile(fs, (set + "/" + info.audioFilename).c_str()))
             play.audio = std::make_shared<const std::vector<uint8_t>>(std::move(*bytes));
+        // The in-game leaderboard: this beatmap's local scores, without the score being watched.
+        {
+            std::vector<odv::game::HudLeaderboard::Entry> board;
+            for (const auto& s : scores.leaderboard(info.md5, play.beatmap->difficulty)) {
+                if (play.replay && s.id == watchedScoreId) continue;
+                board.push_back({s.playerName, s.effectiveScore(play.beatmap->difficulty), s.maxCombo, 0});
+            }
+            std::string name = settings.playerName;
+            if (play.replay && play.replay->stat) name = play.replay->stat->playerName;
+            play.leaderboard.setBoard(std::move(board), name);
+            watchedScoreId = -1;
+        }
         restartPlay(play, mixer, skin, textures, settings, background);
         screen = Screen::Gameplay;
     };
@@ -1661,6 +1971,7 @@ int main(int, char**) {
             }
             odv::ModSet mods = replay->stat ? replay->stat->mods : odv::data::toStatistic(*viewedScore).mods;
             results.reset();
+            watchedScoreId = viewedScore->id;
             startGame(*index, replay, mods);
         } else if (play.replay) {
             const size_t index = play.libraryIndex;
@@ -1774,23 +2085,56 @@ int main(int, char**) {
                 if (!req.append) ++listingGeneration;
                 // First in the queue: a search or a new sort is answered before any cover image.
                 netWorker.post([&, req]() {
-                    std::string body, error;
+                    std::string error;
                     std::vector<odv::net::BeatmapSetModel> sets;
-                    const odv::HttpResult res = http.getText(odv::net::searchUrl(req.mirror, req.query), body, 4u * 1024 * 1024);
-                    if (!res.ok()) {
-                        error = res.error.empty() ? "The mirror did not answer" : res.error;
-                    } else {
-                        try {
-                            sets = odv::net::parseSearchResponse(req.mirror, body);
-                        } catch (const std::exception&) {
-                            error = "The mirror's answer could not be read";
+                    // Mirrors often fail the first request after a while (a 500 or 502 from a server waking up,
+                    // or a dropped connection): each one is tried up to three times, with a short wait between,
+                    // before the other mirror is asked. Client errors (4xx other than 429) are not retried.
+                    auto attempt = [&](odv::net::Mirror mirror) {
+                        for (int tryIndex = 0; tryIndex < 3; ++tryIndex) {
+                            if (tryIndex > 0) sceKernelDelayThread(tryIndex == 1 ? 400000 : 1200000);
+                            std::string body;
+                            const odv::HttpResult res = http.getText(odv::net::searchUrl(mirror, req.query), body, 4u * 1024 * 1024);
+                            if (res.ok()) {
+                                try {
+                                    sets = odv::net::parseSearchResponse(mirror, body);
+                                    error.clear();
+                                    return true;
+                                } catch (const std::exception&) {
+                                    error = "The mirror's answer could not be read";
+                                }
+                            } else {
+                                error = res.error.empty() ? "The mirror did not answer" : res.error;
+                                logLine(std::string("beatmap listing: ") + odv::net::mirrorName(mirror) + ": " + error);
+                                const bool retryable = res.status == 0 || res.status == 429 || res.status >= 500;
+                                if (!retryable) return false;
+                            }
+                        }
+                        return false;
+                    };
+                    odv::net::Mirror used = req.mirror;
+                    bool ok = attempt(req.mirror);
+                    if (!ok) {
+                        const odv::net::Mirror other = req.mirror == odv::net::Mirror::OsuDirect ? odv::net::Mirror::Catboy
+                                                                                               : odv::net::Mirror::OsuDirect;
+                        const std::string firstError = error;
+                        if (attempt(other)) {
+                            used = other;
+                            ok = true;
+                            logLine(std::string("beatmap listing: using ") + odv::net::mirrorName(other) + " instead");
+                        } else {
+                            error = firstError;
                         }
                     }
-                    if (!error.empty()) logLine("beatmap listing: " + error);
-                    postMain([&, req, sets, error]() {
+                    if (!ok) logLine("beatmap listing: " + error);
+                    postMain([&, req, sets, error, used]() {
                         if (!listing) return;
-                        if (error.empty()) listing->setResults(req.generation, sets, req.append);
-                        else listing->setSearchError(req.generation, error);
+                        if (error.empty()) {
+                            if (used != req.mirror) listing->setMirror(used);
+                            listing->setResults(req.generation, sets, req.append);
+                        } else {
+                            listing->setSearchError(req.generation, error);
+                        }
                     });
                 }, true);
             }
@@ -1860,36 +2204,50 @@ int main(int, char**) {
                     };
                     const std::string path = std::string(odv::paths::kImport) + req.filename;
                     const std::string part = path + ".part";
-                    auto out = fs.openWrite(part.c_str(), true);
-                    if (!out) {
-                        report(Phase::Failed, 0, "Cannot write to " + std::string(odv::paths::kImport) + ".");
-                        return;
-                    }
-                    uint64_t lastReport = 0;
+                    // A server error or a dropped connection (common on a mirror's first request) is retried twice,
+                    // with a short wait, starting the file over.
+                    odv::HttpResult res;
                     bool writeFailed = false;
-                    const odv::HttpResult res = http.get(
-                        req.url,
-                        [&](const uint8_t* data, size_t size) {
-                            if (out->write(data, size) != static_cast<int64_t>(size)) {
-                                writeFailed = true;
-                                return false;
-                            }
-                            return true;
-                        },
-                        [&](uint64_t got, std::optional<uint64_t> total) {
-                            const uint64_t now = sceKernelGetProcessTimeWide();
-                            if (now - lastReport < 200000) return;  // a few updates a second
-                            lastReport = now;
-                            const std::string totalText = total ? " / " + std::to_string(*total / 1048576) + " MB" : std::string();
-                            char text[320];
-                            std::snprintf(text, sizeof(text), "Downloading %s  %.1f MB%s", req.filename.c_str(), got / 1048576.0,
-                                          totalText.c_str());
-                            report(Phase::Downloading, total && *total > 0 ? static_cast<float>(got) / static_cast<float>(*total) : 0.f,
-                                   text);
-                        },
-                        &downloadCancel);
-                    out->flush();
-                    out.reset();
+                    for (int tryIndex = 0; tryIndex < 3; ++tryIndex) {
+                        if (tryIndex > 0) {
+                            report(Phase::Downloading, 0, "Retrying " + req.filename + "...");
+                            sceKernelDelayThread(tryIndex == 1 ? 500000 : 1500000);
+                        }
+                        auto out = fs.openWrite(part.c_str(), true);
+                        if (!out) {
+                            report(Phase::Failed, 0, "Cannot write to " + std::string(odv::paths::kImport) + ".");
+                            return;
+                        }
+                        uint64_t lastReport = 0;
+                        writeFailed = false;
+                        res = http.get(
+                            req.url,
+                            [&](const uint8_t* data, size_t size) {
+                                if (out->write(data, size) != static_cast<int64_t>(size)) {
+                                    writeFailed = true;
+                                    return false;
+                                }
+                                return true;
+                            },
+                            [&](uint64_t got, std::optional<uint64_t> total) {
+                                const uint64_t now = sceKernelGetProcessTimeWide();
+                                if (now - lastReport < 200000) return;  // a few updates a second
+                                lastReport = now;
+                                const std::string totalText = total ? " / " + std::to_string(*total / 1048576) + " MB" : std::string();
+                                char text[320];
+                                std::snprintf(text, sizeof(text), "Downloading %s  %.1f MB%s", req.filename.c_str(), got / 1048576.0,
+                                              totalText.c_str());
+                                report(Phase::Downloading, total && *total > 0 ? static_cast<float>(got) / static_cast<float>(*total) : 0.f,
+                                       text);
+                            },
+                            &downloadCancel);
+                        out->flush();
+                        out.reset();
+                        const bool retryable = !res.ok() && !res.cancelled && !writeFailed &&
+                                               (res.status == 0 || res.status == 429 || res.status >= 500);
+                        if (!retryable) break;
+                        logLine("download " + req.url + ": " + res.error + ", retrying");
+                    }
                     if (!res.ok()) {
                         fs.remove(part.c_str());
                         logLine("download " + req.url + ": " + (writeFailed ? std::string("write failed") : res.error));
@@ -2094,8 +2452,9 @@ int main(int, char**) {
     auto openProfiles = [&]() {
         profileScene = std::make_unique<odv::ui::ProfileScene>(ui);
         profileScene->setProfiles(profileViews());
+        profileScene->setUsbMode(settings.transferMode == 1);
         ftpError.clear();
-        if (!ftp.start(odv::data::kProfilePictures, ftpError)) logLine("ftp: " + ftpError);
+        if (settings.transferMode == 0 && !ftp.start(odv::data::kProfilePictures, ftpError)) logLine("ftp: " + ftpError);
         ftpChanges = ftp.changes();
     };
     auto closeProfiles = [&]() {
@@ -2235,7 +2594,10 @@ int main(int, char**) {
             refreshMainMenuProfile();
             if (profileScene->pickerOpen()) openPicker();
         }
-        if (ftp.running()) {
+        if (profileScene->usbMode()) {
+            profileScene->setFtpStatus("USB: connect the Vita to a computer with a cable",
+                                       "Tap Connect, copy pictures into the Profile Pictures folder, then disconnect.   {l} + {r} to Scan");
+        } else if (ftp.running()) {
             std::string line2 = "Open this address in your PC's file manager or an FTP client and drag pictures in.   {l} + {r} to Scan";
             if (ftp.clients() > 0) line2 = std::to_string(ftp.clients()) + " connected.  " + ftp.lastEvent() + "   {l} + {r} to Scan";
             profileScene->setFtpStatus("FTP: " + ftp.address() + "   (the Profile Pictures folder)", line2);
@@ -2302,7 +2664,9 @@ int main(int, char**) {
     };
     auto updateImportFtpStatus = [&]() {
         if (!listing) return;
-        if (importFtp.running())
+        if (listing->usbMode())
+            listing->setImportFtp(false, "Copy .osz / .osk over USB   {l} + {r} to Scan");
+        else if (importFtp.running())
             listing->setImportFtp(true, importFtp.address() + " (Drag n Drop .osz / .osk)");
         else
             listing->setImportFtp(false, importFtpError.empty() ? "{l} + {r} to Scan" : "FTP off: " + importFtpError + "   {l} + {r} to Scan");
@@ -2317,6 +2681,69 @@ int main(int, char**) {
         for (const auto& e : listDir(fs, odv::data::kProfilePictures))
             if (!e.isDir && isImageName(e.name)) ++count;
         profileScene->showNotice("Profile Pictures: " + std::to_string(count) + " picture" + (count == 1 ? "" : "s"));
+    };
+
+    // --- USB transfer: the storage becomes a drive on a computer; beatmaps, skins and pictures are copied into
+    // the folders the FTP servers use, and imported on disconnecting. Nothing may touch the storage meanwhile:
+    // the music is unloaded, FTP stops, background jobs pause and the log holds its lines.
+    odv::VitaUsbTransfer usb;
+    std::unique_ptr<odv::ui::UsbScene> usbScene;
+    Screen usbReturn = Screen::MainMenu;
+    auto openUsb = [&](Screen returnTo) {
+        usbReturn = returnTo;
+        usbScene = std::make_unique<odv::ui::UsbScene>(ui);
+        screen = Screen::Usb;
+        if (!downloadWorker.idle()) {
+            usbScene->setFailed("Wait for the download to finish first.");
+            return;
+        }
+        musicLoader.cancelAndWait();
+        mixer.music().stop();
+        menuMusicStarted = false;
+        importFtp.stop();
+        ftp.stop();
+        gameplayActive.store(true);  // queued rating jobs wait; the one running (if any) finishes first
+        worker.waitCurrent(5000);
+        imageWorker.waitCurrent(2000);
+        netWorker.waitCurrent(2000);
+        if (settingsDirty) {
+            settingsDirty = false;
+            settings.save(fs, kSettingsPath);
+        }
+        properties.save(fs, propertiesPath);
+        logLine("usb: starting");
+        LogWriter::instance().flush();
+        LogWriter::instance().setPaused(true);
+        std::string error;
+        const auto device = static_cast<odv::VitaUsbTransfer::Device>(std::clamp(settings.usbDevice, 0, 2));
+        if (usb.start(device, error)) {
+            usbScene->setConnected();
+        } else {
+            LogWriter::instance().setPaused(false);
+            logLine("usb: " + error + (usb.detail().empty() ? std::string() : " (" + usb.detail() + ")"));
+            usbScene->setFailed(error);
+        }
+    };
+    auto closeUsb = [&]() {
+        std::string summary;
+        if (usb.active()) {
+            usb.stop();
+            LogWriter::instance().setPaused(false);
+            logLine("usb: disconnected");
+            summary = scanImports();  // the new .osz / .osk files, as L1 + R1
+        }
+        usbScene.reset();
+        screen = usbReturn;
+        if (screen == Screen::BeatmapListing && listing) {
+            if (!summary.empty()) listing->setDownloadState(odv::ui::BeatmapListingScene::DownloadPhase::Done, 1, summary);
+        } else if (screen == Screen::Profiles && profileScene) {
+            ftpError.clear();
+            if (!profileScene->usbMode() && !ftp.start(odv::data::kProfilePictures, ftpError)) logLine("ftp: " + ftpError);
+            ftpChanges = ftp.changes();
+            scanProfilePictures();  // the new pictures
+        } else if (screen == Screen::MainMenu || screen == Screen::Settings) {
+            refreshMainMenuProfile();
+        }
     };
 
     // The FPS counter (Config.isShowFPS): frames over the last half second, bottom-right. The gameplay frame
@@ -2356,7 +2783,7 @@ int main(int, char**) {
             fpsFrames = 0;
             fpsTime = 0;
         }
-        gameplayActive.store(screen == Screen::Gameplay);
+        gameplayActive.store(screen == Screen::Gameplay || screen == Screen::Usb);
         if (settingsDirty && screen != Screen::Gameplay) {
             settingsDirty = false;
             settings.save(fs, kSettingsPath);
@@ -2401,7 +2828,36 @@ int main(int, char**) {
                 const odv::audio::PlaybackStatus status = mixer.music().getStatus();
                 const bool musicPlaying = status == odv::audio::PlaybackStatus::Playing;
                 // MainScene: when the song ends, the next one (musicControl NEXT).
-                if (status == odv::audio::PlaybackStatus::Stopped && !musicLoader.busy()) playMenuSong();
+                // A song that was playing and stopped by itself (or reached its end) ended: the next one in the
+                // playlist (MainScene: position >= length). A skip, a stop or a load in progress is not an end.
+                const bool songEnded =
+                    !musicLoader.busy() && !menuMusicStopped &&
+                    ((status == odv::audio::PlaybackStatus::Stopped && menuSongWasPlaying) ||
+                     (status == odv::audio::PlaybackStatus::Playing && mixer.music().getLength() > 0 &&
+                      mixer.music().getPosition() >= mixer.music().getLength() - 30));
+                menuSongWasPlaying = status == odv::audio::PlaybackStatus::Playing;
+                if (songEnded) {
+                    menuSongWasPlaying = false;
+                    refreshMenuPlaylist();
+                    if (!menuPlaylist.empty()) menuPlaylistPos = (menuPlaylistPos + 1) % menuPlaylist.size();
+                    playMenuSong();
+                }
+                // The music player (MainScene's music_* sprites, and L1 / R1 / Square / Triangle here).
+                {
+                    using MA = odv::ui::MainMenuScene::MusicAction;
+                    if (pressedAlone(frame, odv::Button::L)) mainMenu.pressMusic(MA::Prev);
+                    if (pressed(frame, odv::Button::R)) mainMenu.pressMusic(MA::Next);
+                    if (pressed(frame, odv::Button::Square))
+                        mainMenu.pressMusic(status == odv::audio::PlaybackStatus::Playing ? MA::Pause : MA::Play);
+                    if (pressed(frame, odv::Button::Triangle)) mainMenu.pressMusic(MA::Stop);
+                    if (auto m = mainMenu.takeMusicAction()) {
+                        playUiSound("menuclick");
+                        musicControl(*m);
+                    }
+                    mainMenu.setNowPlaying(nowPlayingText(menuSongMd5));
+                    const bool hasSong = mixer.music().getStatus() != odv::audio::PlaybackStatus::Stopped;
+                    mainMenu.setMusicProgress(hasSong ? mixer.music().getPosition() : 0, hasSong ? mixer.music().getLength() : 0);
+                }
                 mainMenu.update(dt, musicPlaying ? std::optional<double>(mixer.music().getPosition()) : std::nullopt);
                 for (const std::string& s : mainMenu.takeSounds()) playUiSound(s);
                 if (auto action = mainMenu.takeAction()) {
@@ -2411,6 +2867,7 @@ int main(int, char**) {
                         musicLoader.cancelAndWait();
                         mixer.music().stop();
                         listing = std::make_unique<odv::ui::BeatmapListingScene>(ui);
+                        listing->setUsbMode(settings.transferMode == 1);
                         screen = Screen::BeatmapListing;
                         break;
                     } else if (*action == odv::ui::MainMenuScene::Action::Options) {
@@ -2452,9 +2909,9 @@ int main(int, char**) {
                 if (pressed(frame, odv::Button::Triangle)) songSelect->press(B::Mods);
                 if (pressed(frame, odv::Button::Square)) songSelect->press(B::BestScore);
                 if (pressed(frame, odv::Button::Circle)) songSelect->press(B::Back);
-                if (pressed(frame, odv::Button::L)) songSelect->press(B::Random);
+                if (pressedAlone(frame, odv::Button::L)) songSelect->press(B::Random);
                 if (pressed(frame, odv::Button::R)) songSelect->press(B::NextSort);
-                if (pressed(frame, odv::Button::Start) && !(frame.buttonsHeld & static_cast<uint32_t>(odv::Button::Select)))
+                if (pressedAlone(frame, odv::Button::Start))
                     songSelect->press(B::Search);
                 if (auto score = songSelect->takeScoreRequest()) {
                     openScore(*score);
@@ -2462,7 +2919,7 @@ int main(int, char**) {
                 }
                 // SELECT: the selected set's properties (favourite, offset, delete). The offset calibration is
                 // in Settings > Audio, as upstream has it.
-                if (pressed(frame, odv::Button::Select) && !(frame.buttonsHeld & static_cast<uint32_t>(odv::Button::Start)))
+                if (pressed(frame, odv::Button::Select))
                     songSelect->press(B::Properties);
                 if (songSelect->takePropertiesChanged()) properties.save(fs, propertiesPath);
                 if (auto dir = songSelect->takeDeleteRequest()) {
@@ -2497,6 +2954,7 @@ int main(int, char**) {
                     });
                     renderer.setCommonDialogActive(false);
                     if (text) songSelect->setFilter(*text);
+                    else if (!odv::vitaTextInputError().empty()) logLine("keyboard: could not open (" + odv::vitaTextInputError() + ")");
                     break;
                 }
                 if (songSelect->takeSettingsRequest()) {
@@ -2505,13 +2963,23 @@ int main(int, char**) {
                     screen = Screen::Settings;
                     break;
                 }
+                if (songSelect->takeProfileRequest()) {
+                    openProfiles();
+                    profilesReturn = Screen::SongSelect;
+                    screen = Screen::Profiles;
+                    break;
+                }
                 if (songSelect->takeBackRequest()) {
                     // SongMenu.back: the main menu, with the song select music still playing.
                     if (auto sel = songSelect->selectedBeatmap()) {
                         const odv::data::BeatmapInfo& info = library.beatmaps()[*sel];
                         musicLoader.request({"", 0, library.beatmapPath(info), info.md5});
                         // The title keeps this song, and song select opens on this beatmap again next time.
-                        if (playingAudioPath == library.setPath(info.setDirectory) + "/" + info.audioFilename) menuSongMd5 = info.md5;
+                        if (playingAudioPath == library.setPath(info.setDirectory) + "/" + info.audioFilename) {
+                            menuSongMd5 = info.md5;
+                            syncMenuPlaylist(info.md5);  // previous / next carry on from this set
+                        }
+                        menuMusicStopped = false;  // the song select music carries on, and the playlist after it
                     }
                     screen = Screen::MainMenu;
                     break;
@@ -2551,7 +3019,7 @@ int main(int, char**) {
                 if (pressed(frame, odv::Button::Down)) modMenu->press(M::Down);
                 if (pressed(frame, odv::Button::Cross)) modMenu->press(M::Confirm);
                 if (pressed(frame, odv::Button::Square)) modMenu->press(M::Clear);
-                if (pressed(frame, odv::Button::Start)) modMenu->press(M::Customize);
+                if (pressedAlone(frame, odv::Button::Start)) modMenu->press(M::Customize);
                 if (pressed(frame, odv::Button::Circle) || pressed(frame, odv::Button::Triangle)) modMenu->press(M::Back);
                 modMenu->update(dt);
                 for (const std::string& snd : modMenu->takeSounds()) playUiSound(snd);
@@ -2571,22 +3039,32 @@ int main(int, char**) {
             case Screen::Gameplay: {
                 // The background video follows the gameplay clock (paused with it).
                 auto updateVideo = [&]() {
-                    if (!play.video || !play.clock || !play.renderer) return;
-                    play.video->update(static_cast<double>(play.clock->currentTime()) * 1000.0 - play.videoStartMs,
-                                       play.clock->isRunning() && !pauseMenu && !failing);
+                    if (!play.video || !play.clock || !play.renderer || !play.beatmapClock) return;
+                    // The video follows the song itself: the gameplay clock minus the user's offsets (global and
+                    // per-beatmap), which shift the notes against the audio but must not shift the video.
+                    const double audioMs =
+                        static_cast<double>(play.clock->currentTime() - play.beatmapClock->totalAppliedOffset()) * 1000.0;
+                    play.video->update(audioMs - play.videoStartMs, play.clock->isRunning() && !pauseMenu && !failing);
                     play.renderer->setVideoFrame(play.video->frame());
+                };
+                // The leaderboard sits with the HUD: hidden with it (L1) or on its own (R1).
+                auto drawLeaderboard = [&](odv::gfx::SpriteBatch& b) {
+                    if (!settings.showLeaderboard || settings.hideInGameUI) return;
+                    play.leaderboard.draw(b, ui.mainFont(), ui.captionFont(), textures.texture("menu-button-background"),
+                                          static_cast<int64_t>(sceKernelGetProcessTimeWide() / 1000));
                 };
                 auto drawGameplay = [&]() {
                     updateVideo();
                     present([&](odv::gfx::SpriteBatch& b) {
                         play.renderer->draw(b);
+                        drawLeaderboard(b);
                         if (pauseMenu) pauseMenu->draw(b);
                     }, odv::gfx::Rgba8{0, 0, 0, 255});
                 };
 
                 // --- Quick retry: SELECT restarts the map at any point of the play, the pause and fail menus
-                // included (START+SELECT still quits the app).
-                if (pressed(frame, odv::Button::Select) && !(frame.buttonsHeld & static_cast<uint32_t>(odv::Button::Start))) {
+                // included (START + L1 still quits the app).
+                if (pressed(frame, odv::Button::Select)) {
                     pauseMenu.reset();
                     if (failing || failTicks > 0) mixer.music().setFrequencyForcefully(initialFrequency);
                     failing = false;
@@ -2606,7 +3084,7 @@ int main(int, char**) {
                     if (pressed(frame, odv::Button::Up)) pauseMenu->press(P::Up);
                     if (pressed(frame, odv::Button::Down)) pauseMenu->press(P::Down);
                     if (pressed(frame, odv::Button::Cross)) pauseMenu->press(P::Confirm);
-                    if (pressed(frame, odv::Button::Start)) pauseMenu->press(P::Start);
+                    if (pressedAlone(frame, odv::Button::Start)) pauseMenu->press(P::Start);
                     pauseMenu->update(dt);
                     for (const std::string& snd : pauseMenu->takeSounds()) playUiSound(snd);
                     if (auto action = pauseMenu->takeAction()) {
@@ -2660,15 +3138,21 @@ int main(int, char**) {
                     break;
                 }
 
+                // R1: show or hide the in-game leaderboard, kept for later plays.
+                if (pressed(frame, odv::Button::R)) {
+                    settings.showLeaderboard = !settings.showLeaderboard;
+                    settingsDirty = true;
+                }
+
                 // L1: show or hide the in-game UI (Settings > Gameplay > Hide in-game UI), kept for later plays.
-                if (pressed(frame, odv::Button::L)) {
+                if (pressedAlone(frame, odv::Button::L)) {
                     settings.hideInGameUI = !settings.hideInGameUI;
                     settingsDirty = true;  // saved once the play is over (no file writes during gameplay)
                     play.renderer->setShowHud(!settings.hideInGameUI);
                 }
 
                 // --- GameScene.pause (START, or CIRCLE as the back button).
-                if (pressed(frame, odv::Button::Start) || pressed(frame, odv::Button::Circle)) {
+                if (pressedAlone(frame, odv::Button::Start) || pressed(frame, odv::Button::Circle)) {
                     play.clock->stop();
                     play.gameplayAudio->stopAll();
                     const float now = play.clock->currentTime();
@@ -2702,12 +3186,24 @@ int main(int, char**) {
                         play.gameplayAudio->update();
                         if (play.session->finished() || play.session->gameOver()) break;
                     } while (play.clock->requiresCatchUp() && sceKernelGetProcessTimeWide() - updateStart < 10000);
+                    // ModMuted: the music follows the combo once the map has started.
+                    if (play.mods.has(odv::ModId::Muted) && play.clock->currentTime() >= 0)
+                        mixer.music().setVolume(static_cast<float>(settings.bgmVolume) / 100.f *
+                                                play.gameplayAudio->musicVolume());
                 } else {
                     play.clock->processFrame();
                     play.gameplayAudio->stopAll();
                 }
                 updateVideo();
-                present([&](odv::gfx::SpriteBatch& b) { play.renderer->draw(b); }, odv::gfx::Rgba8{0, 0, 0, 255});
+                {
+                    odv::StatisticV2& live = play.session->statistics();
+                    play.leaderboard.update(live.getTotalScoreWithMultiplier(), live.getScoreMaxCombo(),
+                                            static_cast<int64_t>(sceKernelGetProcessTimeWide() / 1000));
+                }
+                present([&](odv::gfx::SpriteBatch& b) {
+                    play.renderer->draw(b);
+                    drawLeaderboard(b);
+                }, odv::gfx::Rgba8{0, 0, 0, 255});
 
                 if (play.session->finished()) {
                     // GameScene's end of play: save the replay and the score, then ScoringScene.
@@ -2796,6 +3292,16 @@ int main(int, char**) {
                     }
                     default: break;
                 }
+                if (listing->takeModeChange()) {
+                    settings.transferMode = listing->usbMode() ? 1 : 0;
+                    settingsDirty = true;
+                    if (listing->usbMode()) importFtp.stop();
+                    importFtpError.clear();
+                }
+                if (listing->takeUsbRequest()) {
+                    openUsb(Screen::BeatmapListing);
+                    break;
+                }
                 if (listing->takeImportFtpToggle()) {
                     if (importFtp.running()) {
                         importFtp.stop();
@@ -2806,9 +3312,9 @@ int main(int, char**) {
                     }
                 }
                 updateImportFtpStatus();
-                if (pressed(frame, odv::Button::Select) && !(frame.buttonsHeld & static_cast<uint32_t>(odv::Button::Start)))
+                if (pressed(frame, odv::Button::Select))
                     listing->press(B::Status);
-                if (pressed(frame, odv::Button::Start) && !(frame.buttonsHeld & static_cast<uint32_t>(odv::Button::Select)))
+                if (pressedAlone(frame, odv::Button::Start))
                     listing->press(B::Search);
                 if (pressed(frame, odv::Button::Circle)) listing->press(B::Back);
                 listing->update(dt);
@@ -2820,6 +3326,10 @@ int main(int, char**) {
                     });
                     renderer.setCommonDialogActive(false);
                     if (text) listing->setQuery(*text);
+                    else if (!odv::vitaTextInputError().empty()) {
+                        logLine("keyboard: could not open (" + odv::vitaTextInputError() + ")");
+                        listing->setSearchError(listing->generation(), "The keyboard could not open (" + odv::vitaTextInputError() + ")");
+                    }
                 }
                 handleListingRequests();
                 if (listing->takeBackRequest()) {
@@ -2844,9 +3354,9 @@ int main(int, char**) {
                 if (pressed(frame, odv::Button::Cross)) profileScene->press(B::Confirm);
                 if (pressed(frame, odv::Button::Triangle)) profileScene->press(B::Rename);
                 if (pressed(frame, odv::Button::Square)) profileScene->press(B::Picture);
-                if (pressed(frame, odv::Button::Select) && !(frame.buttonsHeld & static_cast<uint32_t>(odv::Button::Start)))
+                if (pressed(frame, odv::Button::Select))
                     profileScene->press(B::New);
-                if (pressed(frame, odv::Button::Start) && !(frame.buttonsHeld & static_cast<uint32_t>(odv::Button::Select)))
+                if (pressedAlone(frame, odv::Button::Start))
                     profileScene->press(B::Delete);
                 if (pressed(frame, odv::Button::Circle)) profileScene->press(B::Back);
                 if (shoulders.update(frame) == ShoulderInput::Event::Both) {
@@ -2856,9 +3366,29 @@ int main(int, char**) {
                 profileScene->update(dt);
                 for (const std::string& s : profileScene->takeSounds()) playUiSound(s);
                 handleProfileRequests();
+                if (profileScene->takeModeChange()) {
+                    settings.transferMode = profileScene->usbMode() ? 1 : 0;
+                    settingsDirty = true;
+                    ftpError.clear();
+                    if (profileScene->usbMode()) {
+                        ftp.stop();
+                    } else {
+                        if (!ftp.start(odv::data::kProfilePictures, ftpError)) logLine("ftp: " + ftpError);
+                        ftpChanges = ftp.changes();
+                    }
+                }
+                if (profileScene->takeUsbRequest()) {
+                    openUsb(Screen::Profiles);
+                    break;
+                }
                 if (profileScene->takeBackRequest()) {
                     closeProfiles();
-                    screen = Screen::MainMenu;
+                    screen = profilesReturn;
+                    profilesReturn = Screen::MainMenu;
+                    if (screen == Screen::SongSelect && songSelect) {
+                        refreshMainMenuProfile();  // the panel and the scores follow the profile in use
+                        songSelect->reload();
+                    }
                     break;
                 }
                 drawProfiles();
@@ -2876,7 +3406,7 @@ int main(int, char**) {
                 if (pressed(frame, odv::Button::Right)) settingsScene->press(B::Right);
                 if (pressed(frame, odv::Button::Cross)) settingsScene->press(B::Confirm);
                 if (pressed(frame, odv::Button::Circle)) settingsScene->press(B::Back);
-                if (pressed(frame, odv::Button::L)) settingsScene->press(B::PrevSection);
+                if (pressedAlone(frame, odv::Button::L)) settingsScene->press(B::PrevSection);
                 if (pressed(frame, odv::Button::R)) settingsScene->press(B::NextSection);
                 settingsScene->update(dt);
                 for (const std::string& s : settingsScene->takeSounds()) playUiSound(s);
@@ -2925,6 +3455,10 @@ int main(int, char**) {
                         break;
                     } else if (*action == A::RescanLibrary) {
                         rescanLibrary();
+                    } else if (*action == A::UsbTransfer) {
+                        settings.save(fs, kSettingsPath);  // the USB device choice
+                        openUsb(Screen::Settings);
+                        break;
                     }
                 }
                 if (settingsScene->takeBackRequest()) {
@@ -2939,11 +3473,24 @@ int main(int, char**) {
                 break;
             }
 
+            case Screen::Usb: {
+                if (pointer.event == UiPointer::Event::Down) usbScene->touchDown(pointer.position);
+                else if (pointer.event == UiPointer::Event::Up) usbScene->touchUp(pointer.position);
+                if (pressed(frame, odv::Button::Circle) || pressed(frame, odv::Button::Cross)) usbScene->pressBack();
+                if (usbScene->takeBackRequest()) {
+                    playUiSound("menuback");
+                    closeUsb();
+                    break;
+                }
+                present([&](odv::gfx::SpriteBatch& b) { usbScene->draw(b); }, odv::gfx::Rgba8{0x16, 0x16, 0x20, 255});
+                break;
+            }
+
             case Screen::Calibration: {
                 calibrationClock->processFrame();
                 const double now = calibrationClock->currentTime();
                 const bool tap = pointer.event == UiPointer::Event::Down || pressed(frame, odv::Button::Cross) ||
-                                 pressed(frame, odv::Button::L) || pressed(frame, odv::Button::R);
+                                 pressedAlone(frame, odv::Button::L) || pressed(frame, odv::Button::R);
                 if (tap && !calibration->complete()) calibration->addTap(now);
                 if (calibration->complete() && !calibrationSaved) {
                     if (auto ms = calibration->suggestedOffsetMs()) {
@@ -2994,6 +3541,7 @@ int main(int, char**) {
     ui.unload(renderer);
     textures.unload(renderer);
     renderer.shutdown();
+    LogWriter::instance().flush();
     } catch (const std::exception& e) {
         fatal("osu!vita stopped", {std::string("Error: ") + e.what(), "Details: ux0:data/osudroid/log.txt"});
         return 0;

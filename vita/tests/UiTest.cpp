@@ -407,12 +407,13 @@ TEST_CASE("Mod menu: entries, compatibility, unavailable mods, ranked, badges, t
     menu.toggle(ModId::HalfTime);  // evicts Double Time
     CHECK(mods.has(ModId::HalfTime));
     CHECK(!mods.has(ModId::DoubleTime));
-    menu.toggle(ModId::Random);  // not available on the Vita
-    CHECK(!mods.has(ModId::Random));
+    menu.toggle(ModId::Random);
+    CHECK(mods.has(ModId::Random));
+    menu.toggle(ModId::Random);
     menu.toggle(ModId::HalfTime);
     CHECK(mods.empty());
     const auto sounds = menu.takeSounds();
-    CHECK_EQ(size_t(3), sounds.size());
+    CHECK_EQ(size_t(5), sounds.size());
     CHECK_EQ(std::string("check-off"), sounds.back());
     CHECK(menu.takeModsChanged());
 
@@ -642,11 +643,11 @@ TEST_CASE("Settings menu: sections, toggles, sliders, choices, colours, skins, a
     CHECK(s.showFirstApproachCircle);
     CHECK(scene.changed());
     scene.press(ui::SettingsScene::Button::Down);
-    CHECK_EQ(std::string("Background Brightness"), scene.itemTitle(static_cast<size_t>(scene.focus())));
-    scene.press(ui::SettingsScene::Button::Right);
-    CHECK_EQ(26, s.backgroundBrightness);
+    CHECK_EQ(std::string("Background Dim"), scene.itemTitle(static_cast<size_t>(scene.focus())));
+    scene.press(ui::SettingsScene::Button::Right);  // dims: the brightness goes down
+    CHECK_EQ(24, s.backgroundBrightness);
     for (int i = 0; i < 200; ++i) scene.press(ui::SettingsScene::Button::Left);
-    CHECK_EQ(0, s.backgroundBrightness);  // clamped at the minimum
+    CHECK_EQ(100, s.backgroundBrightness);  // no dim at all, clamped
 
     // A single tap on a slider's bar changes nothing (the list scrolls over sliders); a double tap jumps
     // there; dragging the knob moves it.
@@ -656,7 +657,7 @@ TEST_CASE("Settings menu: sections, toggles, sliders, choices, colours, skins, a
     const Vector2 mid(x0 + (x1 - x0) * 0.5f, y);
     scene.touchDown(mid);
     scene.touchUp(mid);
-    CHECK_EQ(0, s.backgroundBrightness);
+    CHECK_EQ(100, s.backgroundBrightness);
     scene.update(0.1f);
     scene.touchDown(mid);
     scene.touchUp(mid);
@@ -665,13 +666,13 @@ TEST_CASE("Settings menu: sections, toggles, sliders, choices, colours, skins, a
     scene.touchDown(Vector2(mid.x + 5, y));  // on the knob
     scene.touchMove(Vector2(x0 + (x1 - x0) * 0.75f + 5, y));
     scene.touchUp(Vector2(x0 + (x1 - x0) * 0.75f + 5, y));
-    CHECK_EQ(75, s.backgroundBrightness);
+    CHECK_EQ(25, s.backgroundBrightness);  // 75% dim
     // A swipe that starts on the bar away from the knob scrolls instead.
     scene.update(1.f);
     scene.touchDown(Vector2(x0 + 10, y));
     scene.touchMove(Vector2(x0 + 10, y - 40));
     scene.touchUp(Vector2(x0 + 10, y - 40));
-    CHECK_EQ(75, s.backgroundBrightness);
+    CHECK_EQ(25, s.backgroundBrightness);
 
     // Graphics: the skin choice cycles Default -> Alpha -> Beta -> Default.
     scene.selectSection(2);
@@ -998,4 +999,104 @@ TEST_CASE("Skin textures: a transparent sliderendcircle is known as blank (slide
     CHECK(cache.isBlank("sliderendcircle"));
     CHECK(!cache.isBlank("hitcircle"));
     cache.unload(out);
+}
+TEST_CASE("Main menu: the music player's buttons, now playing and progress") {
+    gfx::SoftwareRenderer out(1280, 725);
+    Skin s(out);
+    REQUIRE(s.ui.texture("music_play").valid());
+    REQUIRE(s.ui.texture("music_np").valid());
+    ui::MainMenuScene menu(s.textures, s.ui, "");
+    using MA = ui::MainMenuScene::MusicAction;
+    // MainScene's layout: x = W - 50 * (6 - i) + 35, y = 47, 40 x 40.
+    CHECK_NEAR(1015.f, menu.musicButtonPosition(0).x, 1e-4f);
+    CHECK_NEAR(1215.f, menu.musicButtonPosition(4).x, 1e-4f);
+    auto tap = [&](int i) {
+        const Vector2 p = menu.musicButtonPosition(i) + Vector2(20, 20);
+        menu.touchDown(p);
+        menu.touchUp(p);
+        return menu.takeMusicAction();
+    };
+    CHECK(tap(1) == std::optional<MA>(MA::Play));
+    CHECK(tap(2) == std::optional<MA>(MA::Pause));
+    CHECK(tap(3) == std::optional<MA>(MA::Stop));
+    CHECK(tap(4) == std::optional<MA>(MA::Next));
+    // Previous / next ignore a second press within a second.
+    CHECK(!tap(0).has_value());
+    menu.update(1.1f, std::nullopt);
+    CHECK(tap(0) == std::optional<MA>(MA::Prev));
+    // A touch that slides off a button does nothing; the logo is not tapped through the buttons.
+    menu.touchDown(menu.musicButtonPosition(1) + Vector2(20, 20));
+    menu.touchUp(Vector2(640, 360));
+    CHECK(!menu.takeMusicAction().has_value());
+    CHECK(!menu.menuShown());
+
+    menu.setNowPlaying("Artist - Title");
+    menu.setMusicProgress(30000, 120000);
+    CHECK_EQ(std::string("Artist - Title"), menu.nowPlaying());
+    odv::gfx::DrawList list;
+    odv::gfx::SpriteBatch batch(list);
+    menu.draw(batch);  // draws without the textures failing
+}
+
+// --- In-game leaderboard ---------------------------------------------------------------
+
+#include "game/HudLeaderboard.h"
+
+TEST_CASE("HUD leaderboard: the play climbs, five rows, first score stays on top") {
+    game::HudLeaderboard board;
+    std::vector<game::HudLeaderboard::Entry> scores;
+    for (int i = 0; i < 8; ++i) scores.push_back({"p" + std::to_string(i), 8000 - i * 1000, 100, 0});
+    board.setBoard(scores, "me");
+    CHECK_EQ(size_t(8), board.playerIndex());
+    CHECK_EQ(9, board.entries()[8].rank);
+    // Below fifth: the first, the three just above the play, then the play.
+    auto rows = board.visibleRows();
+    CHECK_EQ(size_t(5), rows.size());
+    CHECK_EQ(size_t(0), rows[0]);
+    CHECK_EQ(size_t(5), rows[1]);
+    CHECK_EQ(size_t(8), rows[4]);
+    board.update(4500, 50, 0);  // passes 4000..1000
+    CHECK_EQ(size_t(4), board.playerIndex());
+    CHECK_EQ(5, board.entries()[4].rank);
+    CHECK_EQ(6, board.entries()[5].rank);
+    rows = board.visibleRows();
+    CHECK_EQ(size_t(5), rows.size());
+    CHECK_EQ(size_t(4), rows[4]);
+    board.update(8000, 60, 0);  // ties the best score: takes first
+    CHECK_EQ(size_t(0), board.playerIndex());
+    CHECK_EQ(1, board.entries()[0].rank);
+    board.restart();
+    CHECK_EQ(size_t(8), board.playerIndex());
+    CHECK_EQ(std::string("1,234,567"), game::groupThousands(1234567));
+    CHECK_EQ(std::string("999"), game::groupThousands(999));
+}
+
+TEST_CASE("Settings: a double tap on a description cut short shows it whole, and again hides it") {
+    gfx::SoftwareRenderer out(1280, 725);
+    Skin sk(out);
+    data::Settings s;
+    ui::SettingsScene scene(s, sk.ui, {"Alpha", "Beta"});
+    bool found = false;
+    for (int section = 0; section < static_cast<int>(scene.sectionCount()) && !found; ++section) {
+        scene.selectSection(section);
+        for (size_t i = 0; i + 1 < scene.itemCount() && !found; ++i) {
+            const float height = scene.itemY(i + 1) - scene.itemY(i);
+            if (scene.itemY(i) - scene.scroll() > 600) break;  // only rows on screen
+            const Vector2 p(ui::SettingsScene::kListX + 30, scene.itemY(i) - scene.scroll() + 60);
+            auto tap = [&] {
+                scene.touchDown(p);
+                scene.touchUp(p);
+                scene.update(0.1f);
+            };
+            tap();
+            tap();
+            const float expanded = scene.itemY(i + 1) - scene.itemY(i);
+            if (expanded <= height) continue;
+            found = true;
+            tap();
+            tap();
+            CHECK_EQ(height, scene.itemY(i + 1) - scene.itemY(i));
+        }
+    }
+    CHECK(found);
 }

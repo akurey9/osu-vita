@@ -4,7 +4,10 @@
 
 #include "platform/vita/VitaGLRenderer.h"
 
+#include <psp2/kernel/sysmem.h>
 #include <vitaGL.h>
+
+#include <cstring>
 
 #include <vector>
 
@@ -13,12 +16,37 @@
 
 namespace odv {
 
+namespace {
+std::string freeSystemMemory() {
+    SceKernelFreeMemorySizeInfo info;
+    std::memset(&info, 0, sizeof(info));
+    info.size = sizeof(info);
+    if (sceKernelGetFreeMemorySize(&info) < 0) return "unknown";
+    return "RAM " + std::to_string(info.size_user / (1024 * 1024)) + " MiB, video " + std::to_string(info.size_cdram / (1024 * 1024)) +
+           " MiB, contiguous " + std::to_string(info.size_phycont / (1024 * 1024)) + " MiB";
+}
+} // namespace
+
 Status VitaGLRenderer::init(int width, int height) {
     if (ready_) return Status::Ok;
     // vglInit's result is not a success flag: in the installed vitaGL it is GL_TRUE only when the requested
     // framebuffer size exceeded sceDisplayGetMaximumFrameBufResolution and was clamped (GL_FALSE at 960x544).
     // Treating GL_FALSE as failure stopped the app on hardware after a successful init.
-    downscaled_ = vglInit(0x800000) == GL_TRUE;  // 8 MiB pool for vitaGL's internal allocations
+    // 8 MiB pool for vitaGL's internal allocations; 32 MiB of system RAM left outside it (the AV player's
+    // modules and threads need it: with 16 it could not start), and video memory and contiguous RAM left
+    // for the video decoders' frames (see kVideoCdramReserve). The C heap is reserved before this.
+    // Explicit pool sizes: the free memory less what is left outside. The common-dialog memory is left
+    // entirely to the system (pool size 0): the on-screen keyboard draws itself there.
+    const std::string before = freeSystemMemory();
+    SceKernelFreeMemorySizeInfo info;
+    std::memset(&info, 0, sizeof(info));
+    info.size = sizeof(info);
+    sceKernelGetFreeMemorySize(&info);
+    auto less = [](int freeBytes, int keep) { return freeBytes > keep ? freeBytes - keep : 0; };
+    downscaled_ = vglInitWithCustomSizes(0x800000, width, height, less(info.size_user, 0x2000000),
+                                         less(info.size_cdram, kVideoCdramReserve), less(info.size_phycont, kVideoPhycontReserve), 0,
+                                         SCE_GXM_MULTISAMPLE_NONE) == GL_TRUE;
+    memoryReport_ = "free before vitaGL: " + before + "; after: " + freeSystemMemory();
 
     glViewport(0, 0, width, height);
     glMatrixMode(GL_PROJECTION);

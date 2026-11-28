@@ -80,6 +80,10 @@ public:
     size_t playingLoopCount() const;
 
     bool comboBurst = false;  // Config.isComboburst: play the combo burst vocals
+    // Config.getMetronomeSwitch: 0 = off, 1 = with Nightcore, 2 = always (Muted can turn it on as well).
+    void setMetronomeSwitch(int value);
+    // ModMuted.volumeAt(combo) for the music, or 1 without Muted.
+    float musicVolume() const;
 
 private:
     int comboBurstNext_ = 30;
@@ -107,6 +111,10 @@ private:
     float lastTime_ = 0;
 
     float hitSoundVolume() const;  // Muted
+    float mutedVolume() const;     // ModMuted.volumeAt(combo), 1 without Muted
+    bool metronome_ = false;
+    int lastBeatIndex_ = -1;
+    void updateMetronome(float t);
     float sampleFrequency() const;
     // GameplayHitSampleInfo.init: the first lookup name that resolves.
     std::pair<GameplaySoundBank::Sound, std::string> resolve(const HitSampleInfo& sample) const;
